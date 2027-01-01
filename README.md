@@ -1,80 +1,45 @@
-# Neuropath Master
+# Rheum Master
 
-A comprehensive neuropathology educational platform for pathology residents. Pattern recognition, molecular frameworks, and integrated case reasoning.
+Rheumatology for children and adults, for residents, students, nurses, and internal medicine, pediatric, family and emergency physicians. Criteria, thresholds, doses and trial results were checked in December 2026 and January 2027 against the guideline, label or paper they come from, and every fact on the site links to its source.
 
-## Features
+Live: https://rheum-master.vercel.app
 
-- **20 Educational Modules**: Covering all major neuropathology topics from normal CNS histology to pitfalls and mimics
-- **Mobile-First Design**: Optimized for use on any device
-- **Dark Mode Default**: Easy on the eyes during long study sessions
-- **Offline-Ready**: Works without internet connection once loaded
-- **Session-Based Assessment**: Quiz yourself without tracking or data storage
-- **Integrated Case Bank**: Synthetic cases with LM, IHC, and molecular findings
+## What is in it
 
-## Educational Content
+66 topics in 10 groups, 255 interactive tools, 460 board-style questions, 132 branching cases, 655 flashcards, over 1,000 sources, and a clinic of generated patients.
 
-### Tumor Modules
-- Diffuse Gliomas (IDH-mutant astrocytoma, oligodendroglioma, glioblastoma)
-- Circumscribed Gliomas (pilocytic astrocytoma, PXA, SEGA, ganglioglioma)
-- Embryonal Tumors (medulloblastoma, ATRT, ETMR)
-- Meningiomas
-- Neuronal & Mixed Tumors (DNET, neurocytoma)
-- Pituitary Region Tumors
-- Peripheral Nerve Tumors
-- CNS Lymphomas
-- Metastatic Tumors
+- **Reading a painful joint**: patterns, the hands-on exam, joint fluid, the hot joint, blood tests, antibodies, pictures.
+- **The five great groups**: rheumatoid arthritis, spondyloarthritis, lupus and clotting antibodies, vasculitis, gout and other crystals.
+- **Children, rarer disease, wear and drugs**: juvenile arthritis, limp, periodic fevers, rheumatic fever, connective tissue disease, sarcoid and mimics, osteoarthritis, fibromyalgia, bone loss, drug safety, pregnancy, surgery, emergencies.
 
-### Non-Neoplastic Modules
-- White Matter Disorders / Demyelination
-- Neurodegenerative Diseases
-- CNS Infections
-- CNS Vascular Pathology
-- Trauma & Hypoxia
+**The clinic** (`/clinic`): endless patients with one of 29 diseases and no name on the chart. Ask, examine, test, name the disease, choose the first step. The end shows how each answer moved the odds and which question would have told you more.
 
-### Special Topics
-- Normal CNS Histology & Development
-- Neuromuscular Pathology
-- Pediatric Neuropathology
-- Molecular & IHC Frameworks
-- Pitfalls & Dangerous Mimics
+Joint maps, hand films, crystals under polarized light, antibody slides, artery maps and all curves are generated in the browser.
 
-## Getting Started
-
-### Development
+## Running it
 
 ```bash
-# Install dependencies
 npm install
-
-# Start development server
-npm run dev
-
-# Build for production
-npm run build
-
-# Preview production build
-npm run preview
+npm run dev      # http://localhost:5173
+npm run build    # type check, content check, then build
 ```
 
-## Tech Stack
+`npm run check` runs the content check on its own: every fact, question and case carries a known source, no answer index is out of range, every tool is placed on a topic, every formula reproduces its hand-worked value, and in the clinic a careful player names at least 85 in 100 patients. The build fails if any of that is wrong.
 
-- React 19 + TypeScript
-- Tailwind CSS + shadcn/ui components
-- React Router for navigation
-- Zustand for state management
-- Vite for build tooling
-- Service Worker for offline support
+## How the content is organized
 
-## Important Disclaimers
+```
+src/content/domains/*.ts     facts, questions, flashcards, cases and sources, by subject
+src/components/tools/*.tsx   the interactive tools, keyed by the ids topics refer to
+src/components/joint/*.tsx   joint map, hand film, crystals, antibody slide, arteries
+src/components/care/*.tsx    trend charts, timeline, crowd, growth charts
+src/lib/clinical/*.ts        the pure functions behind the tools, each with self-tests
+src/clinic/*.ts              the clinic: what each disease tends to show, and the odds engine
+scripts/check-content.ts     the check run before every build
+```
 
-**Educational Use Only**: This application is designed exclusively for educational purposes. All content is synthetic and created for learning.
+Progress is kept in the browser only. The site works offline after the first visit.
 
-**Not for Clinical Use**: This app should NOT be used for clinical diagnosis, patient care, or any medical decision-making.
+## What is not here
 
-**No PHI**: This application does not contain any protected health information or real patient data.
-
-**All Images Synthetic**: All visual content consists of icons and diagrams. No real histology images are used.
-
-## License
-
-Educational use only. Not for commercial distribution.
+Items that could not be confirmed in full primary text are listed on the Sources page, with what the site leaves out and why.

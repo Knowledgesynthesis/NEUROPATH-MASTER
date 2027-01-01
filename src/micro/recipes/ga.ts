@@ -1,0 +1,4 @@
+import type { Tissue } from './core';
+
+export const TISSUES_GA: Record<string, Tissue> = {
+};
