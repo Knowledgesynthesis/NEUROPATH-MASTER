@@ -1,3 +1,4 @@
+import { rng } from '@/lib/skin';
 import type { SelfTest } from './types';
 
 /* ── brain weight ── */
@@ -22,16 +23,24 @@ export function norm(age: number, sex: Sex): Norm {
 }
 export type Call = 'light' | 'usual' | 'heavy';
 export const callWeight = (w: number, n: Norm): Call => (w < n.lo ? 'light' : w > n.hi ? 'heavy' : 'usual');
+/** a brain for the quiz: clearly light, usual or heavy for age and sex */
+export function weightCase(seed: number) {
+  const R = rng(seed * 31 + 7); R(); const sex: Sex = R() < 0.5 ? 'm' : 'f'; const g = R(); const age = g < 0.3 ? Math.round(R() * 20) / 12 : g < 0.5 ? 2 + Math.floor(R() * 14) : 18 + Math.floor(R() * 74); const n = norm(age, sex); const k = R();
+  const f = k < 0.3 ? 0.68 + R() * 0.14 : k < 0.7 ? 0.93 + R() * 0.13 : 1.18 + R() * 0.12; const w = Math.round((n.mid * f) / 10) * 10; return { age, sex, w, n, call: callWeight(w, n) };
+}
+export const ageText = (a: number) => (a < 0.04 ? 'newborn' : a < 2 ? `${Math.round(a * 12)} month${Math.round(a * 12) === 1 ? '' : 's'}` : `${Math.round(a)} years`);
 
 /* ── blocks to take ── */
-export type Blk = 'frontal' | 'temporal' | 'parietal' | 'occipital' | 'cingulate' | 'hippocampus' | 'amygdala' | 'basal' | 'callosum' | 'white' | 'midbrain' | 'pons' | 'medulla' | 'cerebellum' | 'cord';
+export type Blk = 'frontal' | 'temporal' | 'parietal' | 'occipital' | 'cingulate' | 'hippocampus' | 'amygdala' | 'basal' | 'thalamus' | 'callosum' | 'white' | 'midbrain' | 'pons' | 'medulla' | 'cerebellum' | 'cord';
 /** which block a region of the brain map belongs to */
-export const BLOCK_OF: Record<string, Blk> = { frontal: 'frontal', temporal: 'temporal', parietal: 'parietal', occipital: 'occipital', cingulate: 'cingulate', hippocampus: 'hippocampus', entorhinal: 'hippocampus', amygdala: 'amygdala', caudate: 'basal', putamen: 'basal', pallidum: 'basal', callosum: 'callosum', white: 'white', midbrain: 'midbrain', nigra: 'midbrain', pons: 'pons', ceruleus: 'pons', medulla: 'medulla', vagus: 'medulla', cerebellum: 'cerebellum', cord: 'cord' };
+export const BLOCK_OF: Record<string, Blk> = { frontal: 'frontal', temporal: 'temporal', parietal: 'parietal', occipital: 'occipital', cingulate: 'cingulate', hippocampus: 'hippocampus', entorhinal: 'hippocampus', amygdala: 'amygdala', caudate: 'basal', putamen: 'basal', pallidum: 'basal', thalamus: 'thalamus', subthalamic: 'thalamus', callosum: 'callosum', white: 'white', midbrain: 'midbrain', nigra: 'midbrain', pons: 'pons', ceruleus: 'pons', medulla: 'medulla', vagus: 'medulla', cerebellum: 'cerebellum', cord: 'cord' };
 export function compareBlocks(got: Blk[], need: Blk[], maybe: Blk[] = []) { const g = new Set(got); return { hit: need.filter((x) => g.has(x)), miss: need.filter((x) => !g.has(x)), bonus: maybe.filter((x) => g.has(x)), extra: [...g].filter((x) => !need.includes(x) && !maybe.includes(x)) }; }
 
 /* ── counting ── */
 /** Wilson 95% interval for p positives among n cells, as shares */
 export function wilson(p: number, n: number): [number, number] { if (n <= 0) return [0, 1]; const z = 1.96, q = p / n, d = 1 + (z * z) / n; const c = (q + (z * z) / (2 * n)) / d, h = (z * Math.sqrt((q * (1 - q)) / n + (z * z) / (4 * n * n))) / d; return [Math.max(0, c - h), Math.min(1, c + h)]; }
+/** a generated field for the counting game: share outside and inside the hot spot, and where it lies */
+export function kiCase(seed: number) { const R = rng(seed * 17 + 5); R(); return { cool: 0.03 + R() * 0.1, hot: 0.22 + R() * 0.24, hx: 170 + R() * 380, hy: 150 + R() * 240 }; }
 /** reading a slide for a "loss" marker from the share of positive tumor nuclei and of positive control nuclei */
 export function readLoss(tumor: number, control: number): 'lost' | 'kept' | 'cannot read' { return control < 0.5 ? 'cannot read' : tumor < 0.1 ? 'lost' : 'kept'; }
 /** chance that a marker result is right, from sensitivity, specificity and how common the mutation is */
@@ -69,6 +78,7 @@ export const TESTS: SelfTest[] = [
   ['Wilson interval 10 of 100, low', wilson(10, 100)[0], 0.0552, 0.0005],
   ['Wilson interval 10 of 100, high', wilson(10, 100)[1], 0.1744, 0.0005],
   ['p53 positive, TP53 mutated in 66 of 157', ppv(52 / 66, 88 / 91, 66 / 157), 52 / 55, 0.001],
+  ['weight case 1: call agrees with its range', weightCase(1).call === callWeight(weightCase(1).w, weightCase(1).n) ? 1 : 0, 1, 0],
   ['blocks missed', compareBlocks(['frontal', 'cord'], ['frontal', 'pons', 'medulla']).miss.length, 2, 0],
   ['guess 10 nm for a 40 to 55 nm virus', foldOff(10, 40, 55), 4, 0.001],
   ['scale bar for a 1,000 nm field', niceBar(1000), 200, 0.001],

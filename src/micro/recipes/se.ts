@@ -62,7 +62,7 @@ function apoplexy(b: Build) {
   b.pin(500, 250, 'Fresh blood', 'Red cells pour into the dead tumor.', 70);
   for (let i = 0; i < 8; i++) { const p = b.walk(((i + 0.5) * W) / 8, -5, 1.5, 11, 44, 0.3); b.line(p, 'retic', 1.5, { o: 0.9 }); b.line(p, 'collagen', 3, { o: 0.35 }); }
   b.fill(`M-5 ${440}C180 410 420 470 ${W + 5} 432V${H + 5}H-5Z`, 'pale', W / 2, 500, W, { z: -1 });
-  b.cells({ ...GONAD, body: 1.7 }, 78, { in: (x, y) => (alive(x, y) ? 1 : 0), gap: 1.2 }); b.cells(GHOST, 62, { in: (x, y) => (alive(x, y) ? 0 : 1), gap: 0.82 }); b.cells(PMN, 5, { in: (x, y) => (Math.abs(y - 425) < 45 ? 1 : 0.06) });
+  b.cells({ ...GONAD, body: 1.7 }, 78, { in: (x, y) => (alive(x, y) ? 1 : 0), gap: 1.2 }); b.cells(GHOST, 62, { in: (x, y) => (alive(x, y) ? 0 : 1), gap: 0.82 }); b.cells(PMN, 5, { in: (...p) => (Math.abs(p[1] - 425) < 45 ? 1 : 0.06) });
   b.pin(90, 330, 'Ghost cells', 'Pink outlines without dark nuclei. Reticulin can still show that the nests were gone: proof of tumor in dead tissue.', 40); b.pin(360, 500, 'Living rim', 'The stains for lineage are read here.', 34);
 }
 
@@ -73,7 +73,7 @@ const STELL: Kind = { name: 'stellate cell', r: 3, e: 1.25, tone: 0.45, body: 1.
 const WHORLC: Kind = { name: 'cluster cell', r: 3.2, e: 1.5, tone: 0.5, body: 1.5, cyto: 'epi', vary: 0.12, mitosis: 0, marks: { ...EP, bcat: ['nuc', 0.95], ki67: 0.01 }, text: 'Cell of a small whorl. Beta-catenin has moved into its nucleus.' };
 const KGHOST: Kind = { name: 'ghost cell in wet keratin', r: 2.6, tone: 0, chrom: 'open', body: 2.1, cyto: 'keratin', edge: true, vary: 0.15, marks: { ck: 1, bcat: ['cyto', 0.5, 0.35] }, text: 'Plump pink cell with a hole where the nucleus was.' };
 const SQUAM: Kind = { name: 'squamous cell', r: 3.5, e: 1.2, tone: 0.34, chrom: 'fine', nucleolus: 0.25, body: 2.2, cyto: 'epi', shape: 'poly', edge: true, vary: 0.14, mitosis: 0.0005, marks: { ...EP, braf: 1 }, text: 'Pink polygonal cell with a clear border. It does not make flakes of keratin.' };
-const BASALP: Kind = { ...SQUAM, name: 'basal squamous cell', r: 3.1, e: 1.5, tone: 0.6, body: 1.5, marks: { ...SQUAM.marks, ki67: 0.18 }, text: 'Small dark cell on the fibrous core.' };
+const BASALP: Kind = { ...SQUAM, name: 'basal squamous cell', r: 3.1, e: 1.5, tone: 0.6, body: 1.95, marks: { ...SQUAM.marks, ki67: 0.18 }, text: 'Small dark cell on the fibrous core.' };
 const GOBLET: Kind = { name: 'goblet cell', r: 2.7, tone: 0.7, body: 2.7, be: 1.35, ecc: 1, cyto: 'mucocyte', edge: true, vary: 0.1, marks: { ck: 1, bcat: ['mem', 1] }, text: 'Cell blown up by a drop of mucin.' };
 const CILIA: Kind = { name: 'ciliated column cell', r: 2.9, e: 1.7, tone: 0.5, chrom: 'fine', body: 1.75, be: 1.9, cyto: 'epi', edge: true, vary: 0.08, marks: { ck: 1, cam52: 1, bcat: ['mem', 1], p40: 0.1, ttf1: 0.05, braf: ['dot', 0.9], syn: 0, ema: 0.8, s100: 0.1 }, text: 'Tall cell with a brush of cilia on top.' };
 const GIANTC: Kind = { name: 'foreign body giant cell', r: 2.7, tone: 0.5, nuclei: 8, body: 6.5, be: 1.3, cyto: 'gemisto', edge: true, vary: 0.25, marks: { cd68: 1, cd163: 0.4 }, text: 'Many nuclei in one body, wrapped round cholesterol or keratin.' };

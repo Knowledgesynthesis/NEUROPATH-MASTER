@@ -14,7 +14,7 @@ export interface Group { id: GroupId; l: string; site: Site; n: number; med: num
 /** numbers of tumors and ages: 500-tumor cohort. Outcome: 2,023-tumor cohort. Subependymoma ranges are for all three sites together. */
 export const GROUPS: Group[] = [
   { id: 'zfta', l: 'ZFTA-fused', site: 'st', n: 88, med: 8, lo: 0, hi: 69, pfs5: 48, os10: 62, slide: 'epend-zfta', key: 'l1cam', event: 'ZFTA fused, mostly to RELA. Chromosome 11 is often shattered.', grade: 'no fixed WHO grade', clue: 'Clear cells, branching capillaries, calcium. L1CAM on the membrane, p65 in the nucleus.' },
-  { id: 'yap1', l: 'YAP1-fused', site: 'st', n: 13, med: 1.4, lo: 0, hi: 51, slide: 'ep-yap1', key: 'pas', event: 'YAP1 fused, usually to MAMLD1. Quiet genome.', grade: 'no fixed WHO grade', clue: 'Granular bodies that PAS turns magenta. L1CAM and p65 stay negative.' },
+  { id: 'yap1', l: 'YAP1-fused', site: 'st', n: 13, med: 1.4, lo: 0, hi: 51, slide: 'ep-yap1', key: 'ema', event: 'YAP1 fused, usually to MAMLD1. Quiet genome.', grade: 'no fixed WHO grade', clue: 'EMA dots in all, pink granular bodies in about half. L1CAM and p65 stay negative.' },
   { id: 'stse', l: 'Subependymoma, cerebrum', site: 'st', n: 21, med: 40, lo: 22, hi: 76, slide: 'subependymoma', key: 'gfap', event: 'Few copy changes.', grade: 'WHO grade 1', clue: 'Huddles of nuclei in a fibrillary field, in a lateral ventricle.' },
   { id: 'pfa', l: 'Group PFA', site: 'pf', n: 240, med: 3, lo: 0, hi: 51, pfs5: 42, os10: 56, slide: 'epend-pfa', key: 'k27me3', event: 'EZHIP is switched on and blocks the enzyme that writes H3K27me3. Quiet genome.', grade: 'no fixed WHO grade', clue: 'H3K27me3 gone from tumor nuclei, kept in vessels.' },
   { id: 'pfb', l: 'Group PFB', site: 'pf', n: 51, med: 30, lo: 10, hi: 65, pfs5: 77, os10: 86, slide: 'ep-pfb', key: 'k27me3', event: 'Whole chromosomes gained and lost, often 6 and 22q.', grade: 'no fixed WHO grade', clue: 'H3K27me3 kept. Only a methylation profile proves this group.' },
@@ -40,7 +40,7 @@ export interface EpCase { truth: 'zfta' | 'yap1' | 'pfa' | 'pfb'; site: Site; ag
 export function epCase(seed: number): EpCase {
   const R = rng(seed * 31 + 7); const truth = pick(R, ['zfta', 'pfa', 'pfb', 'yap1', 'zfta', 'pfa', 'pfb'] as const); const g = (a: number, b: number) => Math.round(a + R() * (b - a));
   const yr = truth === 'zfta' ? g(4, 16) : truth === 'pfa' ? g(1, 7) : truth === 'pfb' ? g(14, 48) : 0; const mo = truth === 'yap1' ? g(6, 23) : 0;
-  return { truth, site: truth === 'zfta' || truth === 'yap1' ? 'st' : 'pf', age: mo ? `${mo}-month-old` : `${yr}-year-old`, sex: R() < 0.55 ? 'boy' : 'girl', slide: truth === 'zfta' ? (R() < 0.5 ? 'epend-zfta' : 'epend-clear') : truth === 'yap1' ? 'ep-yap1' : truth === 'pfa' ? 'epend-pfa' : 'ep-pfb', l1: truth === 'zfta' || (truth === 'yap1' && R() < 0.12), p65: truth === 'zfta' && R() < 0.63 };
+  return { truth, site: truth === 'zfta' || truth === 'yap1' ? 'st' : 'pf', age: mo ? `${mo}-month-old` : `${yr}-year-old`, sex: R() < (truth === 'yap1' ? 0.13 : 0.55) ? (yr > 17 ? 'man' : 'boy') : yr > 17 ? 'woman' : 'girl', slide: truth === 'zfta' ? (R() < 0.5 ? 'epend-zfta' : 'epend-clear') : truth === 'yap1' ? 'ep-yap1' : truth === 'pfa' ? 'epend-pfa' : 'ep-pfb', l1: truth === 'zfta', p65: truth === 'zfta' && R() < 0.63 };
 }
 /** the most you may write with the tests in hand */
 export function mayWrite(c: EpCase, done: readonly TestId[]): Dx {
@@ -76,13 +76,14 @@ export const SPINE: Record<string, SpineTumor> = {
   mpe: { id: 'mpe', l: 'Myxopapillary ependymoma', slide: 'myxopapillary', stain: 'gfap', clue: 'Sausage at the filum with mucin and papillae. Image the whole neuraxis.', topic: 'spinal-ependymoma' },
   para: { id: 'para', l: 'Cauda equina neuroendocrine tumor', slide: 'ep-para', stain: 'chromo', clue: 'Cell balls. Chromogranin and keratin positive, GATA3 negative.', topic: 'spinal-ependymoma' },
   drop: { id: 'drop', l: 'Seeding from a brain tumor', slide: 'medullo', stain: 'syn', clue: 'Coating or nodules on roots. Look at the posterior fossa.', topic: 'medulloblastoma' },
+  blast: { id: 'blast', l: 'Neuroblastoma or Ewing sarcoma growing in', slide: 'ep-blast', stain: 'syn', clue: 'Small dark round cells. Fibrils, Homer Wright rosettes and synaptophysin speak for neuroblastoma; CD99 and an EWSR1 fusion for Ewing sarcoma.', topic: 'spinal-ependymoma' },
   met: { id: 'met', l: 'Metastasis', slide: 'mn-dural-met', stain: 'ck', clue: 'The usual tumor outside the dura, with the vertebra involved.', topic: 'metastasis' },
 };
 export interface Setting { place: Place; level: Level; child: boolean; nf2: boolean; vhl: boolean }
 /** likely tumors, first = think of it first. Order follows the cohorts named in the sources; it is not a probability. */
 export function spineList(s: Setting): string[] {
   let a: string[];
-  if (s.place === 'outside') a = s.child ? ['schw', 'met'] : ['met', 'schw', 'men'];
+  if (s.place === 'outside') a = s.child ? ['blast', 'met', 'schw'] : ['met', 'schw', 'men'];
   else if (s.place === 'cord') a = s.child ? ['astro', 'epend', 'dmg', 'hb'] : ['epend', 'astro', 'hb', 'dmg', 'sub'];
   else if (s.level === 'filum') a = s.child ? ['mpe', 'schw', 'drop'] : ['mpe', 'schw', 'para', 'men'];
   else a = s.child ? ['drop', 'schw', 'men', 'mycn'] : ['men', 'schw', 'mycn'];

@@ -63,10 +63,20 @@ export function dntMake({ columns = 1, mucin = 0.6, neurons = 0.6, nodule = fals
   };
 }
 
+/** The same element cut parallel to the surface: axon bundles become dots, each with a ring of round cells. */
+export function dntFlatMake({ mucin = 0.6, neurons = 0.6 }: DntOpt = {}) {
+  return (b: Build) => {
+    b.bg('neuropil').tex('neuropil', 1, 10, 0.6, 0.45); const gap = 58;
+    for (let j = 0; j * gap * 0.87 < H + 40; j++) for (let i = -1; i * gap < W + 40; i++) { const x = i * gap + (j % 2 ? gap / 2 : 0) + (b.R() - 0.5) * 16, y = j * gap * 0.87 + (b.R() - 0.5) * 16; for (let k = 0; k < 7; k++) { const t = k * 0.9, r = k ? 2.4 : 0; b.dot(x + Math.cos(t) * r, y + Math.sin(t) * r, 0.9, 'axon'); } b.block(x, y, 4); const m = 5 + Math.floor(b.R() * 3); for (let k = 0; k < m; k++) { const t = (k / m) * 6.28 + b.R() * 0.5; b.cell(OLC, x + Math.cos(t) * 9.5, y + Math.sin(t) * 9.5); }
+      const u = x + gap / 2, v = y + gap * 0.29; if (b.R() < mucin) { b.dot(u, v, 12 + b.R() * 4, 'mucin', { irr: 0.25 }); if (b.R() < neurons * 0.5) b.cell(FLOAT, u, v, b.R() * 6.28, 0.85); b.block(u, v, 12); } }
+    b.cells(OLC, 6, { gap: 1.3 }); b.cells(ASTRO, 2, { gap: 1.2 });
+  };
+}
+
 /* ── neurocytic tumors ── */
 /** Central neurocytoma with a chosen Ki-67 share and amount of fibrillary islands (0 to 1). */
 export function cnMake({ ki = 0.01, islands = 0.5, mitosis = 0 }: { ki?: number; islands?: number; mitosis?: number } = {}) {
-  const k: Kind = { ...NEUROCYTE, mitosis, marks: { ...NEUROCYTE.marks, ki67: ki, fgfr3: 1 } };
+  const k: Kind = { ...NEUROCYTE, mitosis, marks: { ...NEUROCYTE.marks, ki67: ki } };
   return (b: Build) => {
     b.bg('neuropil').tex('neuropil', 2, 8, 0.5, 0.5); const q = noise(b.seed, 62); b.net(84, 1.6, 0.5); const spots: [number, number, number][] = [];
     for (let i = 0; i < 14 * islands; i++) { const x = 40 + b.R() * 640, y = 40 + b.R() * 460, r = 15 + b.R() * 17; if (!b.free(x, y, r)) continue; spots.push([x, y, r]); if (i % 4 === 0) b.rosette(x, y, 'neurocytic', k, r * 0.7); else { const e = 1 + b.R() * 0.9; b.dot(x, y, r, 'neuropil', { irr: 0.45, e, a: b.R() * 3 }); b.block(x, y, r * (0.9 + 0.1 * e)); } }
@@ -106,6 +116,7 @@ export const TISSUES_GN: Record<string, Tissue> = {
   'gn-trapped': { name: 'Infiltrating astrocytoma in cortex', look: 'Evenly spaced neurons, all pointing to the surface, each with tumor nuclei crowding round it.', stains: ['he', 'neun', 'idh', 'atrx', 'olig2', 'cd34', 'ki67'], make: gangMake('trapped') },
   'gn-cd34': { name: 'CD34 in cortex beside a ganglioglioma', look: 'Nearly normal on H&E. With CD34, small bushes stand between the neurons.', stains: ['cd34', 'he', 'neun', 'gfap'], make: cd34Make('cluster') },
   dnt: { name: 'Dysembryoplastic neuroepithelial tumor', look: 'Columns of small round cells on axon bundles that run down from the surface, pools of mucin between them, and neurons afloat in the pools.', stains: ['he', 'olig2', 'neun', 'syn', 's100', 'gfap', 'cd34', 'idh', 'ki67', 'pas'], make: (b) => { dntMake({ columns: 1, mucin: 0.62, neurons: 0.75 })(b); const c = b.f.cells.find((v) => v.k === FLOAT && v.x > 90 && v.x < 620 && v.y > 90 && v.y < 450); if (c) b.pin(c.x, c.y, 'Floating neuron', FLOAT.text ?? '', 16); const o = b.f.cells.find((v) => v.k === OLC && v.x > 250 && v.x < 480 && v.y > 200); if (o) b.pin(o.x, o.y, 'Column', 'Round cells like beads on a bundle of axons and capillaries, at right angles to the surface.', 24); } },
+  'gn-dnt-flat': { name: 'DNT cut parallel to the surface', look: 'The columns are cut across: dots of axons, each ringed by round cells, with mucin between.', stains: ['he', 'olig2', 'neun', 'nf'], make: dntFlatMake() },
   'gn-dnt-complex': { name: 'DNT, complex form', look: 'The same columns on the left and a solid nodule of round cells on the right.', stains: ['he', 'olig2', 'neun', 'gfap', 'idh', 'ki67'], make: (b) => { dntMake({ columns: 1, mucin: 0.6, neurons: 0.7, nodule: true })(b); b.pin(520, 300, 'Glial nodule', 'Solid and cellular. Seen alone, it can pass for oligodendroglioma.', 90); } },
   neurocytoma: { name: 'Central neurocytoma', look: 'Sheets of identical round cells with speckled chromatin and clear halos, broken by nucleus-free pools of fine neuropil.', stains: ['he', 'syn', 'neun', 'olig2', 'gfap', 'ki67', 'idh', 'ema'], make: cnMake({ ki: 0.012, islands: 0.6 }) },
   'gn-neurocytoma-hot': { name: 'Central neurocytoma with brisk proliferation', look: 'The same cells with mitoses and more nuclei in cycle.', stains: ['he', 'ki67', 'syn'], make: cnMake({ ki: 0.07, islands: 0.25, mitosis: 0.006 }) },

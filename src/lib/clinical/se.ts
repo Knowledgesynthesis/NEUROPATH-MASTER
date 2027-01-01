@@ -10,6 +10,19 @@ export const NEED: Record<Line, string[]> = { dgsom: ['pit1', 'gh', 'prl', 'cam5
 /** Lineage from the three factors. Two at once: plurihormonal. */
 export function lineage(p: { pit1: boolean; tpit: boolean; sf1: boolean }): Branch | 'several' { const n = Number(p.pit1) + Number(p.tpit) + Number(p.sf1); return n > 1 ? 'several' : p.pit1 ? 'pit1' : p.tpit ? 'tpit' : p.sf1 ? 'sf1' : 'none'; }
 
+/** What each stain shows in each type, in the words the tool uses */
+const LOOK = ['pit1', 'tpit', 'sf1', 'gata3', 'gh', 'prl', 'acth', 'fsh', 'cam52'] as const;
+const row = (...v: string[]) => Object.fromEntries(LOOK.map((k, i) => [k, v[i]])) as Record<string, string>;
+export const EXPECT: Record<Line, Record<string, string>> = {
+  dgsom: row('+', '-', '-', '-', 'strong', '-', '-', '-', 'soft band'), sgsom: row('+', '-', '-', '-', 'weak', '-', '-', '-', 'ball by the nucleus'), mammo: row('+', '-', '-', '-', 'strong', 'about half the cells', '-', '-', 'soft band'),
+  lacto: row('+', '-', '-', '-', '-', 'dot by the nucleus', '-', '-', 'faint or none'), thyro: row('+', '-', '-', '+', '-', '-', '-', '-', 'faint or none'), immature: row('+', '-', '-', 'part of the cells', 'a few cells', 'a few cells', '-', '-', 'dots in some cells'),
+  cortico: row('-', '+', '-', '-', '-', '-', 'strong', '-', 'strong, whole cell'), 'cortico-sparse': row('-', '+', '-', '-', '-', '-', 'weak', '-', 'strong, whole cell'), crooke: row('-', '+', '-', '-', '-', '-', 'pushed to the rim', '-', 'thick ring'),
+  gonado: row('-', '-', '+', '+', '-', '-', '-', 'patchy', 'faint or none'), null: row('-', '-', '-', '-', '-', '-', '-', '-', 'faint or none'),
+};
+export const LINEUP = Object.keys(BRANCH) as Line[];
+/** types that still fit after the given stains were read in a tumor of type t */
+export const alive = (t: Line, stains: string[]) => LINEUP.filter((l) => stains.every((s) => !(s in EXPECT[t]) || EXPECT[l][s] === EXPECT[t][s]));
+
 /* ───────────── granulation ───────────── */
 /** share of cells with a fibrous body, in percent: above 70 = sparsely granulated */
 export const granulation = (pct: number): 'sparse' | 'dense or mixed' => (pct > 70 ? 'sparse' : 'dense or mixed');
@@ -46,6 +59,14 @@ export const mriDates = (until: number) => { const d = [0, 3, 6]; for (let m = 1
 /** causes in 100 children with a thick stalk, diabetes insipidus or both */
 export const CAUSES: [string, number, number][] = [['Langerhans cell histiocytosis', 16.1, 28], ['Germ cell tumor', 13.1, 285], ['Craniopharyngioma', 12.3, 200], ['Other tumor', 4, 340], ['Born that way or inherited', 19.1, 150], ['No cause found', 29.1, 50], ['Other', 6.3, 230]];
 
+/** a made-up child with a thick stalk: size at the gland (mm) by month, and what it turns out to be */
+export interface Child { age: number; girl: boolean; start: number; rate: number; cause: 'germinoma' | 'lch' | 'stable'; clue: string; at: (month: number) => number }
+export function childCourse(seed: number): Child {
+  const R = rng(seed * 61 + 17); const q = R(); const cause = q < 0.36 ? 'germinoma' : q < 0.64 ? 'lch' : 'stable'; const start = Math.round((3.1 + R() * 1.4) * 10) / 10; const rate = cause === 'stable' ? 0 : cause === 'germinoma' ? 0.35 + R() * 0.25 : 0.2 + R() * 0.25;
+  const age = cause === 'germinoma' ? 10 + Math.floor(R() * 7) : 2 + Math.floor(R() * 12); const clue = cause === 'lch' ? 'A scaly rash on the scalp keeps coming back.' : cause === 'germinoma' ? 'Growth has slowed.' : 'Nothing else is found.';
+  return { age, girl: R() < 0.5, start, rate, cause, clue, at: (m) => Math.round(Math.min(11, start + rate * Math.max(0, m)) * 10) / 10 };
+}
+
 const F0: Flag = { invasion: true, ki67: 4, mitoses: 3, p53: false, spread: false };
 export const TESTS: SelfTest[] = [
   ['se proliferative needs two of three', Number(proliferative(F0)), 1, 0],
@@ -60,5 +81,8 @@ export const TESTS: SelfTest[] = [
   ['se stalk 3.2 mm stable: watch', Number(stalk(3.2, 3, { di: true, grows: false, vision: false }) === 'watch'), 1, 0],
   ['se stalk 7 mm: biopsy talk', Number(stalk(7, 4, { di: true, grows: false, vision: false }) === 'biopsy'), 1, 0],
   ['se MRI count in 36 months', mriDates(36).length, 8, 0],
+  ['se PIT1 and CAM5.2 single out the sparse GH type', alive('sgsom', ['pit1', 'cam52']).length, 1, 0],
+  ['se hormones alone do not find a null cell tumor', Number(alive('null', ['gh', 'prl', 'acth']).includes('gonado')), 1, 0],
+  ['se every type is settled by its short list', LINEUP.filter((l) => alive(l, NEED[l]).length !== 1).length, 0, 0],
   ['se causes add to 100', CAUSES.reduce((a, c) => a + c[1], 0), 100, 0.05],
 ];

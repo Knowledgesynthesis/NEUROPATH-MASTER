@@ -5,7 +5,6 @@ import { gbmRule, gradeAstro, gradeOligo } from './ga';
 import { BLANK, askTest, cimpact8, who21 } from './mn';
 
 // The integrated diagnosis engine, and the numbers behind sequencing, copy-number plots and methylation scores.
-const pick = <T,>(R: () => number, a: readonly T[]): T => a[Math.min(a.length - 1, Math.floor(R() * a.length))];
 
 /* ───────── integrated diagnosis ───────── */
 export type Family = 'glioma' | 'epend' | 'mening';
@@ -34,16 +33,17 @@ export function build(o: WhoIn): WhoOut {
   }
 
   if (o.fam === 'epend') {
-    const hi = o.mvp || o.mit >= 10; const grade = `CNS WHO grade ${hi ? 3 : 2} by histology`; rules.push('Site comes first: ependymomas are named by place, then by molecular change.'); notes.push('Grade 2 or 3 is given by histology and carries less weight than the molecular type.');
+    const hi = o.mvp || o.mit >= 10; const grade = `CNS WHO grade ${hi ? 3 : 2} by histology`, typed = `no fixed WHO grade; the slide looks ${hi ? 'high-grade' : 'low-grade'}`; rules.push('Site comes first: ependymomas are named by place, then by molecular change.'); notes.push('The molecular type says more about the course than histologic grade 2 or 3.');
     if (o.site === 'hemi') {
-      if (o.ep === 'zfta') { rules.push('ZFTA fusion defines this supratentorial type. L1CAM and nuclear p65 stains are the usual stand-ins.'); return out('Supratentorial ependymoma, ZFTA fusion-positive', grade); }
-      if (o.ep === 'yap1') { rules.push('YAP1 fusion defines the second supratentorial type, mostly in small children.'); return out('Supratentorial ependymoma, YAP1 fusion-positive', grade); }
+      if (o.ep === 'zfta') { rules.push('ZFTA fusion defines this supratentorial type. L1CAM and nuclear p65 stains are the usual stand-ins.'); return out('Supratentorial ependymoma, ZFTA fusion-positive', typed); }
+      if (o.ep === 'yap1') { rules.push('YAP1 fusion defines the second supratentorial type, mostly in small children.'); return out('Supratentorial ependymoma, YAP1 fusion-positive', typed); }
       if (o.ep === 'nt') { missing.push('ZFTA and YAP1 fusion test (RNA panel or FISH)'); return out('Supratentorial ependymoma', grade, 'NOS'); }
       rules.push('Tested, and neither fusion is there.'); notes.push('Look again: a supratentorial "ependymoma" without either fusion is often something else, such as an astroblastoma, a neurocytoma or a glioma.'); return out('Supratentorial ependymoma', grade, 'NEC');
     }
     if (o.site === 'post') {
-      if (o.k27me3 === 'lost') { rules.push('H3K27me3 is lost in the tumor nuclei and kept in the vessels: group PFA.'); notes.push('Ask for 1q gain and 6q loss: both mark a worse course.'); return out('Posterior fossa group A (PFA) ependymoma', grade); }
-      if (o.k27me3 === 'kept' && o.profile === 'fits') { rules.push('A methylation profile proves group PFB. A kept H3K27me3 stain alone does not.'); return out('Posterior fossa group B (PFB) ependymoma', grade); }
+      if (o.ep === 'zfta') { rules.push('A ZFTA fusion below the tentorium fits no WHO type. Update 11 asks for a description plus NEC.'); return out('Posterior fossa ependymoma with ZFTA fusion', 'describe', 'NEC'); }
+      if (o.k27me3 === 'lost') { rules.push('H3K27me3 is lost in the tumor nuclei and kept in the vessels: group PFA.'); notes.push('Ask for 1q gain and 6q loss: both mark a worse course.'); return out('Posterior fossa group A (PFA) ependymoma', typed); }
+      if (o.profile === 'fits') { rules.push('A methylation profile proves group PFB. A kept H3K27me3 stain alone does not.'); if (o.k27me3 === 'nt') missing.push('H3K27me3 stain, to check that it agrees'); return out('Posterior fossa group B (PFB) ependymoma', typed); }
       if (o.k27me3 === 'kept') rules.push('H3K27me3 is kept: not PFA by the stain, and not proof of PFB (cIMPACT-NOW update 11).'); missing.push(o.k27me3 === 'kept' ? 'DNA methylation profile' : 'H3K27me3 stain'); return out('Posterior fossa ependymoma', grade, 'NOS');
     }
     if (o.myxo) { rules.push('Papillae with mucin round vessels at the filum: myxopapillary ependymoma is grade 2 since 2021, no longer 1.'); return out('Myxopapillary ependymoma', 'CNS WHO grade 2'); }
@@ -64,8 +64,8 @@ export function build(o: WhoIn): WhoOut {
     }
     if (o.codel === 'nt' && o.atrx !== 'lost') { missing.push('1p/19q, both whole arms'); if (o.atrx === 'nt') missing.push('ATRX stain (loss would settle astrocytoma)'); rules.push('ATRX is not lost, so astrocytoma and oligodendroglioma are both open.'); return out('Diffuse glioma, IDH-mutant', 'grade after the type', 'NOS'); }
     rules.push(o.atrx === 'lost' ? 'ATRX lost: astrocytoma. 1p/19q need not be tested.' : o.codel === 'partial' ? 'Only part of 1p or 19q is lost. That is not a codeletion: astrocytoma.' : '1p/19q not codeleted: astrocytoma.');
-    const g = gradeAstro({ mit: o.mit, mvp: o.mvp, nec: o.nec, cdkn: o.cdkn === 'both' ? 0 : o.cdkn === 'one' ? 1 : 2, pdgfra: yes(o.pdgfra), g3: false });
-    if (g.four.length) rules.push(`Grade 4: ${g.four.join(', ')}.`); else if (g.next === 4) rules.push('PDGFRA amplification: grade 4 in the 2026 proposal (update 12).'); else rules.push(g.next === 3 ? `${o.mit} mitoses per 2.4 mm²: grade 3 (3 or more, update 12).` : 'Fewer than 3 mitoses per 2.4 mm², no vessel proliferation, no necrosis: grade 2.');
+    const g = gradeAstro({ mit: o.mit, mvp: o.mvp, nec: o.nec, cdkn: o.cdkn === 'both' ? 0 : o.cdkn === 'one' ? 1 : 2, pdgfra: yes(o.pdgfra), g3: yes(o.egfr) || yes(o.mycn) });
+    if (g.four.length) rules.push(`Grade 4: ${g.four.join(', ')}.`); else if (g.next === 4) rules.push('PDGFRA amplification: grade 4 in the 2026 proposal (update 12).'); else rules.push(g.next === 3 ? (o.mit >= 3 ? `${o.mit} mitoses per 2.4 mm²: grade 3 (3 or more, update 12).` : 'EGFR or MYCN alteration: grade 3 in the 2026 proposal (update 12), even with few mitoses.') : 'Fewer than 3 mitoses per 2.4 mm², no vessel proliferation, no necrosis: grade 2.');
     if (o.cdkn === 'nt' && g.next < 4) { missing.push('CDKN2A/B: loss of both copies would make this grade 4'); } if (o.cdkn === 'one') notes.push('One lost copy of CDKN2A/B does not change the grade.'); if (g.who !== g.next) notes.push(`WHO 2021 with the usual habit would give grade ${g.who}.`);
     if (o.age < 25 && g.next >= 3) notes.push('High grade under about 25: stain for mismatch repair proteins.'); if (o.site === 'mid' && o.h3 === 'nt') notes.push('Midline: H3 K27 is asked for at every age.');
     return out('Astrocytoma, IDH-mutant', `CNS WHO grade ${g.next}`);
@@ -74,17 +74,21 @@ export function build(o: WhoIn): WhoOut {
   if (o.h3 === 'k27') { rules.push('H3 K27-altered.'); if (o.site === 'hemi') { rules.push('But not in the midline. The type needs a diffuse glioma of a midline structure.'); return out('Diffuse glioma with H3 K27 alteration', 'describe; no WHO type fits', 'NEC'); } rules.push('Midline plus diffuse growth plus K27 alteration: grade 4, however bland the slide.'); return out('Diffuse midline glioma, H3 K27-altered', 'CNS WHO grade 4', '', 'stop'); }
   if (o.h3 === 'g34') { rules.push('H3 G34-mutant.'); if (o.site !== 'hemi') { missing.push('Repeat the H3 result: this type belongs to the hemispheres'); return out('Diffuse glioma with H3 G34 mutation', 'describe; site does not fit', 'NEC'); } rules.push('Hemispheric, in a teenager or young adult as a rule. It loses ATRX and often OLIG2. Grade 4.'); return out('Diffuse hemispheric glioma, H3 G34-mutant', 'CNS WHO grade 4', '', 'stop'); }
 
-  if (o.idh === 'nt') missing.push('IDH1 R132H stain'); let wt = o.idh === 'wt';
+  if (o.idh === 'nt') { missing.push('IDH1 R132H stain'); rules.push('IDH is the first gate. Without it no diffuse glioma can be named.'); } let wt = o.idh === 'wt';
   if (o.idh === 'neg') { if (o.age > 55 && hist && o.site === 'hemi') { wt = true; rules.push('Over 55, typical glioblastoma on the slide, R132H negative: IDH counts as wildtype without sequencing.'); notes.push('The shortcut is not valid if the patient had a lower-grade glioma before.'); } else { missing.push('IDH1 and IDH2 sequencing'); rules.push('A negative R132H stain misses the other mutations. It does not prove wildtype here.'); } }
   if (o.h3 === 'nt') { if (o.site === 'mid') missing.push('H3 K27M stain and H3K27me3'); else if (o.site === 'post') missing.push('H3 K27M stain'); else if (o.age <= 55 && o.atrx !== 'kept') missing.push('H3 G34 (stain or sequencing), or at least ATRX and OLIG2'); else if (o.age <= 55) notes.push('ATRX is kept, which argues against H3 G34. Sequencing would prove it.'); }
+  if (!rules.length) rules.push(missing.length ? 'IDH is wildtype. Histone H3 is the next gate at this age and site, and it is open.' : 'IDH sequenced and wildtype.');
   if (o.idh === 'nt' || !wt || missing.length) { if (o.driver === 'rtk' && o.age < 5) notes.push('A kinase fusion in an infant hemisphere is already a strong lead.'); return out('Diffuse glioma', hist ? 'high-grade on the slide' : 'grade waits', 'NOS'); }
-  if (!rules.length) rules.push('IDH sequenced and wildtype.'); rules.push('H3 is not altered.');
+  rules.push('H3 is not altered, or need not be tested at this age and site.');
 
   const fast = hist || o.mit >= 3; const young = o.age < 25;
   if (o.age < 5 && o.site === 'hemi' && o.driver === 'rtk') { rules.push('A fusion of ALK, ROS1, NTRK or MET in the hemisphere of an infant defines the type.'); notes.push('This fusion can open a targeted drug.'); return out('Infant-type hemispheric glioma', 'no WHO grade assigned; high-grade by behavior'); }
-  if (young && !fast && o.driver === 'myb') { rules.push('MYB or MYBL1 altered, bland: a pediatric-type low-grade glioma.'); return out('Diffuse astrocytoma, MYB- or MYBL1-altered', 'CNS WHO grade 1'); }
-  if (young && !fast && o.driver === 'mapk') { rules.push('An FGFR1 or BRAF change in a bland diffuse glioma.'); return out('Diffuse low-grade glioma, MAPK pathway-altered', 'no WHO grade assigned'); }
+  const copy = yes(o.tert) || yes(o.egfr) || yes(o.c710);
+  if (o.driver === 'rtk' && o.age >= 5) notes.push('A kinase fusion names no type at this age, but it can open a drug.');
+  if (!fast && o.driver === 'myb' && (young || !copy)) { if (!young) notes.push('In adults this tumor was first described as the isomorphic diffuse glioma.'); rules.push('MYB or MYBL1 altered, bland: a pediatric-type low-grade glioma.'); return out('Diffuse astrocytoma, MYB- or MYBL1-altered', 'CNS WHO grade 1'); }
+  if (!fast && o.driver === 'mapk' && (young || !copy)) { if (!young) notes.push('Past childhood, first exclude ganglioglioma, xanthoastrocytoma and a poorly sampled pilocytic astrocytoma.'); rules.push('An FGFR1 or BRAF change in a bland diffuse glioma.'); return out('Diffuse low-grade glioma, MAPK pathway-altered', 'no WHO grade assigned'); }
   if (fast && o.profile === 'fits' && o.age < 40) { rules.push('The methylation profile matches a pediatric-type group (RTK1, RTK2 or MYCN).'); if (young) notes.push('Mismatch repair stains belong to every child with this diagnosis.'); return out('Diffuse pediatric-type high-grade glioma, H3-wildtype and IDH-wildtype', 'CNS WHO grade 4', '', 'stop'); }
+  if (young && fast && o.age >= 18 && (yes(o.pdgfra) || yes(o.egfr) || yes(o.mycn))) { rules.push('High-grade, no IDH and no H3 mutation, and PDGFRA, EGFR or MYCN under 25: these stand in for the profile, and the name carries NOS (update 11).'); missing.push('DNA methylation profile'); notes.push(gbmRule({ age: o.age, idh: false, h3: false, pxa: false, mvp: o.mvp, nec: o.nec, tert: yes(o.tert), egfr: yes(o.egfr), c710: yes(o.c710) }).n ? 'The glioblastoma rule would fire as well. Between 18 and 24 only the profile separates the two.' : 'Stain for mismatch repair proteins.'); return out('Diffuse pediatric-type high-grade glioma, H3-wildtype and IDH-wildtype', 'CNS WHO grade 4', 'NOS', 'stop'); }
   if (o.age < 18 || (young && !gbmRule({ age: o.age, idh: false, h3: false, pxa: false, mvp: o.mvp, nec: o.nec, tert: yes(o.tert), egfr: yes(o.egfr), c710: yes(o.c710) }).n)) {
     if (fast) { rules.push('High-grade on the slide, no IDH and no H3 mutation, in a young patient.'); missing.push('DNA methylation profile'); notes.push('Stain for mismatch repair proteins: inherited deficiency hides here.'); if (yes(o.pdgfra) || yes(o.egfr) || yes(o.mycn)) { rules.push('PDGFRA, EGFR or MYCN stands in for the profile under 25. The name then carries NOS (update 11).'); return out('Diffuse pediatric-type high-grade glioma, H3-wildtype and IDH-wildtype', 'CNS WHO grade 4', 'NOS', 'stop'); } return out('High-grade glioma of a young patient, H3-wildtype and IDH-wildtype', 'high-grade', 'NOS'); }
     if (o.driver === 'nt') { missing.push('Panel with RNA fusions: BRAF, FGFR1, MYB, MYBL1'); return out('Low-grade diffuse glioma of a young patient', 'grade waits', 'NOS'); } rules.push('The panel found no driver.'); missing.push('Is it sampled well? Is it tumor at all? A methylation profile may help'); return out('Low-grade diffuse glioma of a young patient', 'describe', 'NEC');
@@ -122,6 +126,48 @@ export const whoCase = (i: number): WhoIn => ({ ...START, ...WHO_CASES[((i % WHO
 /** every name the engine can give in the quiz, for wrong answers that are real answers elsewhere */
 export const WHO_NAMES = [...new Set(WHO_CASES.map((_, i) => { const r = build(whoCase(i)); return `${label(r)}${/grade \d/.test(r.grade) ? ` (${/grade \d/.exec(r.grade)![0]})` : ''}`; }))];
 export const fullName = (r: WhoOut) => `${label(r)}${/grade \d/.test(r.grade) ? ` (${/grade \d/.exec(r.grade)![0]})` : ''}`;
+
+/* ───────── the gates, in the order they are asked ───────── */
+export type GateState = 'done' | 'open' | 'skip';
+export interface Gate { l: string; v: string; s: GateState }
+export function gates(o: WhoIn): Gate[] {
+  const g = (l: string, v: string, s: GateState): Gate => ({ l, v, s }); const tri = (l: string, t: Tri, y = 'yes', n = 'no') => g(l, t === 'nt' ? '?' : t === 'yes' ? y : n, t === 'nt' ? 'open' : 'done');
+  if (o.fam === 'mening') return [g('Mitoses', `${o.mit}`, 'done'), g('Invasion', o.invasion ? 'yes' : 'no', 'done'), g('Soft signs', `${Math.min(5, o.soft + (o.nec ? 1 : 0))} of 5`, 'done'), tri('1p + 22q', o.p1q22, 'lost', 'kept'), tri('TERT', o.tert, 'mutated', 'wild'), g('CDKN2A', o.cdkn === 'nt' ? '?' : o.cdkn === 'both' ? 'both lost' : o.cdkn === 'one' ? 'one lost' : 'kept', o.cdkn === 'nt' ? 'open' : 'done')];
+  if (o.fam === 'epend') { const s = g('Site', o.site === 'hemi' ? 'cerebrum' : o.site === 'post' ? '4th ventricle' : 'cord', 'done'); if (o.site === 'hemi') return [s, g('Fusion', o.ep === 'nt' ? '?' : o.ep === 'none' ? 'none' : o.ep.toUpperCase(), o.ep === 'nt' ? 'open' : 'done')]; if (o.site === 'post') return [s, g('H3K27me3', o.k27me3 === 'nt' ? '?' : o.k27me3, o.k27me3 === 'nt' ? 'open' : 'done'), g('Profile', o.profile === 'fits' ? 'PFB' : o.k27me3 === 'lost' ? 'no need' : '?', o.profile === 'fits' ? 'done' : o.k27me3 === 'lost' ? 'skip' : 'open')]; return [s, g('Mucin', o.myxo ? 'yes' : 'no', 'done'), o.myxo ? g('MYCN', 'no need', 'skip') : tri('MYCN', o.mycn, 'amplified', 'normal')]; }
+  if (o.pxa) return [g('Edge', 'sharp, V600E', 'done'), g('Type', '?', 'open')];
+  const mut = o.idh === 'r132h' || o.idh === 'other'; const short = o.idh === 'neg' && o.age > 55 && (o.mvp || o.nec) && o.site === 'hemi'; const idh = g('IDH', o.idh === 'nt' ? '?' : mut ? 'mutant' : o.idh === 'wt' || short ? 'wildtype' : 'sequence', o.idh === 'nt' || (o.idh === 'neg' && !short) ? 'open' : 'done');
+  if (mut) { const lost = o.atrx === 'lost', co = g('1p/19q', o.codel === 'nt' ? (lost ? 'no need' : '?') : o.codel === 'yes' ? 'codeleted' : o.codel === 'partial' ? 'partial' : 'kept', o.codel === 'nt' ? (lost ? 'skip' : 'open') : 'done'); return [idh, g('ATRX', o.atrx === 'nt' ? '?' : o.atrx, o.atrx === 'nt' ? (o.codel === 'nt' ? 'open' : 'skip') : 'done'), co, g('Slide', o.mvp || o.nec ? 'grade 4 signs' : `${o.mit} ${o.mit === 1 ? 'mitosis' : 'mitoses'}`, 'done'), g('CDKN2A', o.cdkn === 'nt' ? (o.codel === 'yes' ? 'optional' : '?') : o.cdkn === 'both' ? 'both lost' : o.cdkn === 'one' ? 'one lost' : 'kept', o.cdkn === 'nt' ? (o.codel === 'yes' ? 'skip' : 'open') : 'done')]; }
+  const h3 = g('H3', o.h3 === 'nt' ? (o.age > 55 && o.site === 'hemi' ? 'no need' : '?') : o.h3 === 'wt' ? 'wildtype' : o.h3 === 'k27' ? 'K27' : 'G34', o.h3 === 'nt' ? (o.age > 55 && o.site === 'hemi' ? 'skip' : 'open') : 'done'); if (o.h3 === 'k27' || o.h3 === 'g34') return [idh, h3];
+  const slide = g('Slide', o.mvp || o.nec ? 'grade 4 signs' : `${o.mit} ${o.mit === 1 ? 'mitosis' : 'mitoses'}`, 'done'); if (o.age < 25) return [idh, h3, slide, g('Driver', o.driver === 'nt' ? '?' : { myb: 'MYB', mapk: 'MAPK', rtk: 'kinase fusion', none: 'none' }[o.driver], o.driver === 'nt' ? 'open' : 'done'), o.profile === 'fits' ? g('Profile', 'matches', 'done') : ['myb', 'mapk', 'rtk'].includes(o.driver) ? g('Profile', 'no need', 'skip') : g('Profile', '?', 'open')];
+  const hist = o.mvp || o.nec; const q = (l: string, t: Tri, y: string) => (t === 'nt' && hist ? g(l, 'no need', 'skip') : tri(l, t, y)); return [idh, h3, slide, q('TERT', o.tert, 'mutated'), q('EGFR', o.egfr, 'amplified'), q('+7/-10', o.c710, 'yes')];
+}
+
+/* ───────── the layered report ───────── */
+export type Layer = 'dx' | 'histo' | 'grade' | 'mol' | 'bad';
+export interface Tile { id: string; layer: Layer; text: string; why: string }
+export const LAYERS: { k: Exclude<Layer, 'bad'>; l: string }[] = [{ k: 'dx', l: 'Integrated diagnosis' }, { k: 'histo', l: 'Histology' }, { k: 'grade', l: 'CNS WHO grade' }, { k: 'mol', l: 'Molecular findings' }];
+export function histoLine(o: WhoIn): string {
+  const sig = [o.mvp && 'microvascular proliferation', o.nec && 'necrosis', o.invasion && 'brain invasion'].filter(Boolean).join(' and ');
+  if (o.fam === 'mening') return `Meningioma, ${o.mit} ${o.mit === 1 ? 'mitosis' : 'mitoses'} in 1.6 mm²${sig ? `, ${sig}` : ''}`;
+  if (o.fam === 'epend') return o.myxo ? 'Ependymal tumor with papillae and mucin round vessels' : `Ependymal tumor with perivascular pseudorosettes, ${o.mit} mitoses`;
+  return `${o.codel === 'yes' ? 'Diffuse oligodendroglial glioma' : o.idh === 'r132h' && o.atrx === 'kept' ? 'Diffuse glioma with round and oval nuclei' : 'Diffuse astrocytic glioma'}, ${o.mit} ${o.mit === 1 ? 'mitosis' : 'mitoses'} in 2.4 mm²${sig ? `, ${sig}` : ', no vessel proliferation, no necrosis'}`;
+}
+export function molLine(o: WhoIn): string {
+  const a: string[] = []; if (o.fam === 'glioma') { if (o.idh !== 'nt') a.push({ r132h: 'IDH1 R132H positive', other: 'IDH mutated (sequencing)', neg: 'IDH1 R132H stain negative', wt: 'IDH1 and IDH2 wildtype' }[o.idh]); if (o.atrx !== 'nt') a.push(`ATRX ${o.atrx}`); if (o.codel !== 'nt') a.push(o.codel === 'yes' ? '1p/19q codeleted' : '1p/19q not codeleted'); else if (o.idh === 'r132h' && o.atrx === 'kept') a.push('1p/19q: test failed'); if (o.h3 !== 'nt') a.push(o.h3 === 'wt' ? 'H3 wildtype' : o.h3 === 'k27' ? 'H3 K27M mutated' : 'H3 G34R mutated'); if (o.driver === 'myb') a.push('MYB fusion'); if (o.driver === 'rtk') a.push('ALK fusion'); }
+  if (o.fam === 'epend') { if (o.ep === 'zfta') a.push('ZFTA fusion'); if (o.k27me3 !== 'nt') a.push(`H3K27me3 ${o.k27me3} in tumor nuclei`); if (o.myxo) a.push('no molecular test needed for the name'); } if (o.p1q22 !== 'nt') a.push(o.p1q22 === 'yes' ? '1p and 22q lost' : '1p and 22q kept');
+  if (o.cdkn !== 'nt') a.push(o.cdkn === 'both' ? 'CDKN2A/B: both copies lost' : o.cdkn === 'one' ? 'CDKN2A/B: one copy lost' : 'CDKN2A/B kept'); for (const [k, l] of [['tert', 'TERT promoter'], ['egfr', 'EGFR amplification'], ['c710', '+7/-10'], ['pdgfra', 'PDGFRA amplification']] as ['tert' | 'egfr' | 'c710' | 'pdgfra', string][]) if (o[k] !== 'nt') a.push(`${l}: ${o[k] === 'yes' ? 'found' : 'not found'}`);
+  return a.length ? a.join('; ') : 'No molecular test done';
+}
+const WRONG: Record<Family, [string, string][]> = {
+  glioma: [['Anaplastic astrocytoma, WHO grade III', 'An old name. Since 2021 grades are written within the type, in Arabic numerals, and "anaplastic" is gone.'], ['Glioblastoma, IDH-mutant', 'This name was dropped. With an IDH mutation it is an astrocytoma, grade 4 at most.'], ['Ki-67 18%, therefore grade 3', 'Ki-67 is not a grading criterion in diffuse gliomas. It may stand in the histology line as a number.'], ['Suggestive of glioma, clinical correlation advised', 'It commits to nothing. Say what you know, and what test is missing.']],
+  epend: [['Anaplastic ependymoma, WHO grade III', 'The word "anaplastic" was dropped. Name site and molecular type.'], ['Ependymoma, RELA fusion-positive', 'The name is now ZFTA fusion-positive, because ZFTA is the constant partner.'], ['Ki-67 18%, therefore grade 3', 'No Ki-67 cut sets the grade of an ependymoma.']],
+  mening: [['Meningioma, WHO grade II, because Ki-67 is 8%', 'Ki-67 is no grading criterion, and grades are written in Arabic numerals.'], ['Malignant meningioma', 'Give the type and the grade with the finding that set it.'], ['Atypical meningioma, because the patient is male', 'Sex is no criterion.']],
+};
+export function reportCase(seed: number): { i: number; o: WhoIn; r: WhoOut; tiles: Tile[] } {
+  const R = rng(seed * 79 + 23); const i = (seed * 7 + 4) % WHO_CASES.length; const o = whoCase(i), r = build(o); const bad = WRONG[o.fam]; const a = Math.floor(R() * bad.length), b = (a + 1 + Math.floor(R() * (bad.length - 1))) % bad.length;
+  const tiles: Tile[] = [{ id: 'dx', layer: 'dx', text: label(r), why: 'On top: one line that joins slide and molecules.' }, { id: 'histo', layer: 'histo', text: histoLine(o), why: 'What the slide shows, free of molecular words.' }, { id: 'grade', layer: 'grade', text: r.grade, why: 'Its own line, so the reader sees whether slide or gene set it.' }, { id: 'mol', layer: 'mol', text: molLine(o), why: 'Every test with its result, the negative and the failed ones too.' }, ...[a, b].map((k, n) => ({ id: `bad${n}`, layer: 'bad' as const, text: bad[k][0], why: bad[k][1] }))];
+  for (let k = tiles.length - 1; k > 0; k--) { const j = Math.floor(R() * (k + 1)); [tiles[k], tiles[j]] = [tiles[j], tiles[k]]; } return { i, o, r, tiles };
+}
 
 /* ───────── will the test see it? ───────── */
 /** expected share of mutant reads: m mutant copies among cn tumor copies, present in part of the tumor cells (sub) */
@@ -175,13 +221,13 @@ export const band = (s: number): Band => (s >= 0.9 ? 'match' : s >= 0.84 ? 'lab'
 export interface MClass { k: string; l: string; x: number; y: number; hue: number }
 export const CLASSES: MClass[] = [
   { k: 'gbm', l: 'Glioblastoma', x: 84, y: 66, hue: 2 }, { k: 'phgg', l: 'Pediatric high-grade, RTK', x: 136, y: 44, hue: 28 }, { k: 'dmg', l: 'Midline K27', x: 190, y: 38, hue: 50 }, { k: 'g34', l: 'G34', x: 240, y: 50, hue: 75 },
-  { k: 'astro', l: 'Astrocytoma IDH', x: 50, y: 136, hue: 205 }, { k: 'oligo', l: 'Oligodendroglioma', x: 72, y: 184, hue: 182 }, { k: 'pilo', l: 'Pilocytic', x: 132, y: 212, hue: 150 }, { k: 'pxa', l: 'PXA', x: 128, y: 104, hue: 330 },
+  { k: 'astro', l: 'Astrocytoma IDH', x: 50, y: 136, hue: 205 }, { k: 'oligo', l: 'Oligodendroglioma', x: 72, y: 184, hue: 182 }, { k: 'pilo', l: 'Pilocytic', x: 132, y: 212, hue: 150 }, { k: 'pxa', l: 'PXA', x: 306, y: 34, hue: 330 },
   { k: 'epen', l: 'Ependymoma PFA', x: 210, y: 216, hue: 120 }, { k: 'mbshh', l: 'Medulloblastoma SHH', x: 302, y: 90, hue: 265 }, { k: 'mb34', l: 'Medulloblastoma 3 and 4', x: 312, y: 142, hue: 285 }, { k: 'atrt', l: 'AT/RT', x: 262, y: 190, hue: 232 }, { k: 'ctrl', l: 'Normal tissue', x: 190, y: 132, hue: 220 },
 ];
 export interface Placed { x: number; y: number; top: MClass; score: number; second: MClass; probs: { c: MClass; p: number }[] }
 /** A teaching model: few tumor cells pull the sample toward normal tissue; the score is the share of the nearest class, lower if the sample sits between clouds. */
 export function place(k: string, purity: number, seed: number, odd = 0): Placed {
-  const c = CLASSES.find((q) => q.k === k) ?? CLASSES[0], n = CLASSES[CLASSES.length - 1]; const R = rng(seed * 71 + 3); const a = R() * 6.28, far = odd * 42; const w = Math.pow(Math.min(1, Math.max(0, purity)), 0.55);
+  const c = CLASSES.find((q) => q.k === k) ?? CLASSES[0], n = CLASSES[CLASSES.length - 1]; const R = rng(seed * 71 + 3); const a = R() * 6.28, far = odd * 42; const w = Math.pow(Math.min(1, Math.max(0, purity)), 0.3);
   const x = Math.min(346, Math.max(14, n.x + (c.x - n.x) * w + Math.cos(a) * (3 + far))), y = Math.min(246, Math.max(14, n.y + (c.y - n.y) * w + Math.sin(a) * (3 + far) * 0.8));
   const raw = CLASSES.map((q) => ({ c: q, d: Math.hypot(q.x - x, (q.y - y) * 1.1) })); const e = raw.map((q) => Math.exp(-((q.d / 13) ** 2) / 2)); const none = 0.045; const sum = e.reduce((s, v) => s + v, none); const probs = raw.map((q, i) => ({ c: q.c, p: e[i] / sum })).sort((p, q) => q.p - p.p);
   return { x, y, top: probs[0].c, second: probs[1].c, score: Math.min(0.99, probs[0].p), probs };
@@ -221,5 +267,5 @@ export const TESTS: SelfTest[] = [
   ['io PDGFRA in IDH-mutant astrocytoma: 4', gNum({ idh: 'r132h', atrx: 'lost', cdkn: 'none', pdgfra: 'yes' }), 4, 0], ['io oligodendroglioma, 6 mitoses: 3', gNum({ idh: 'r132h', codel: 'yes', mit: 6 }), 3, 0],
   ['io bland TERT only is held', +(B({ age: 61, idh: 'wt', h3: 'wt', tert: 'yes', egfr: 'no', c710: 'no' }).suffix === 'NEC'), 1, 0], ['io +7/-10 alone at 38 is held', +(B({ age: 38, idh: 'wt', h3: 'wt', tert: 'no', egfr: 'no', c710: 'yes' }).suffix === 'NEC'), 1, 0], ['io +7/-10 alone at 41 is glioblastoma', gNum({ age: 41, idh: 'wt', h3: 'wt', c710: 'yes' }), 4, 0],
   ['io R132H negative at 50 waits for sequencing', +(B({ age: 50, idh: 'neg', h3: 'wt', nec: true }).suffix === 'NOS'), 1, 0], ['io R132H negative at 67, classic', gNum({ age: 67, idh: 'neg', nec: true }), 4, 0], ['io PFA by stain', +(B({ fam: 'epend', site: 'post', k27me3: 'lost' }).suffix === ''), 1, 0], ['io invasive meningioma, untested', +(B({ fam: 'mening', invasion: true }).suffix === 'NOS'), 1, 0],
-  ['io midline at any age needs H3', +(B({ age: 70, site: 'mid', idh: 'wt', nec: true }).suffix === 'NOS'), 1, 0], ['io triage: infection without culture fails', +triage(['ffpe', 'smear'], 'infection').ok, 0, 0],
+  ['io midline at any age needs H3', +(B({ age: 70, site: 'mid', idh: 'wt', nec: true }).suffix === 'NOS'), 1, 0], ['io MYB in a 30-year-old, bland: grade 1', gNum({ age: 30, idh: 'wt', h3: 'wt', driver: 'myb', tert: 'no', egfr: 'no', c710: 'no' }), 1, 0], ['io EGFR in IDH-mutant astrocytoma: 3', gNum({ idh: 'r132h', atrx: 'lost', cdkn: 'none', egfr: 'yes' }), 3, 0], ['io age 22, necrosis, EGFR: waits for a profile', +(B({ age: 22, idh: 'wt', h3: 'wt', nec: true, egfr: 'yes' }).suffix === 'NOS'), 1, 0], ['io kept H3K27me3 is not PFB', +(B({ fam: 'epend', site: 'post', k27me3: 'kept' }).suffix === 'NOS'), 1, 0], ['io necrosis at 55: 4', gNum({ age: 55, idh: 'wt', h3: 'wt', nec: true }), 4, 0], ['io triage: infection without culture fails', +triage(['ffpe', 'smear'], 'infection').ok, 0, 0],
 ];

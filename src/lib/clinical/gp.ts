@@ -35,7 +35,7 @@ export function midCase(seed: number): MidCase { const R = rng(seed * 97 + 11); 
 /* ───────────── 1c. reading the pair ───────────── */
 export type PairDx = 'dmg' | 'ezhip' | 'wild' | 'fail' | 'pfa' | 'mpnst';
 /** Reads the two stains. control = do normal nuclei (vessels, neurons) keep H3K27me3? */
-export function readPair(k27m: boolean, me3Tumor: boolean, control: boolean): string {
+export function readPair(k27m: boolean, me3Tumor: boolean, control: boolean): 'repeat' | 'k27m' | 'conflict' | 'lost-only' | 'kept' {
   if (!control) return 'repeat'; if (k27m && !me3Tumor) return 'k27m'; if (k27m) return 'conflict'; if (!me3Tumor) return 'lost-only'; return 'kept';
 }
 export function pairCase(seed: number) { const R = rng(seed * 61 + 5); const dx = pickOf(R, ['dmg', 'dmg', 'ezhip', 'wild', 'fail', 'pfa', 'mpnst'] as const); const age = Math.round({ dmg: 5 + R() * 9, ezhip: 4 + R() * 10, wild: 6 + R() * 11, fail: 5 + R() * 40, pfa: 1 + R() * 4, mpnst: 16 + R() * 40 }[dx]); return { dx, age }; }

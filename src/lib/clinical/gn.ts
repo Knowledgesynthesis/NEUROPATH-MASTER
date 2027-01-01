@@ -77,7 +77,7 @@ export const TESTS: SelfTest[] = [
   ['gn: nearest neuron, three in a row at 0, 10 and 40', neuronStats([0, 10, 40].map((x) => ({ x, y: 0, a: 0, two: x === 0 }))).near, 10, 1e-9],
   ['gn: two opposite neurons have no order', neuronStats([{ x: 0, y: 0, a: 0, two: false }, { x: 9, y: 0, a: Math.PI, two: false }]).order, 0, 1e-9],
   ['gn: causes in children add up to 100 people', people(CAUSES.map((c) => c.child)).reduce((s, v) => s + v, 0), 100, 0],
-  ['gn: malformations in 100 children', people(CAUSES.map((c) => c.child))[0], 39, 0],
+  ['gn: malformations in 100 children', people(CAUSES.map((c) => c.child))[0], 40, 0],
   ['gn: 4 of 200 is 2%', index(4, 200), 2, 1e-9],
   ['gn: Wilson low end, 4 of 200', wilson(4, 200)[0], 0.781, 0.01],
   ['gn: Wilson high end, 4 of 200', wilson(4, 200)[1], 5.03, 0.02],

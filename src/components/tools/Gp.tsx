@@ -14,7 +14,6 @@ import type { Build } from '@/micro/tissue';
 import { ANGIO, DMGC, EPN, G34E, angiocentric, dmgMake, embryonalMake, gpEpMake, stained } from '@/micro/recipes/gp';
 import { mpnst } from '@/micro/recipes/nv';
 import { useClock } from '@/lib/useClock';
-import { rng } from '@/lib/skin';
 import { cn } from '@/lib/utils';
 import { Frame, Stat } from './Frame';
 import { BLANK, BLUE, DIPG, HITS, TAILS, along, angioCase, blueCase, chromatin, crowd, erk, findType, hggCase, labeled, marked, midCase, pairCase, readPair, signalLeft, type Angio, type Block, type Blue, type Drug, type Found, type Kin, type Lesion, type Mode, type PairDx, type Risk, type Site, type Sub, type Type } from '@/lib/clinical/gp';
@@ -38,7 +37,6 @@ function Guess<T extends string>({ q, options, right, ask }: { q: ReturnType<typ
 }
 const Next = ({ onClick, children = 'Next slide' }: { onClick: () => void; children?: ReactNode }) => <Button variant="outline" onClick={onClick}><Shuffle className="h-4 w-4" /> {children}</Button>;
 const Model = ({ children }: { children: ReactNode }) => <p className="mt-3 text-xs text-muted-foreground">{children}</p>;
-const Row = ({ tag, ok, children }: { tag: string; ok: boolean; children: ReactNode }) => <li className="flex gap-2"><span className={cn('mt-0.5 h-5 shrink-0 rounded px-1.5 text-xs font-bold leading-5', ok ? 'bg-emerald-500/20' : 'bg-rose-500/20')}>{tag}</span><span className="min-w-0">{children}</span></li>;
 
 /* ───────────── 1a. the K27 switch ───────────── */
 type Pred = 'no-kept' | 'yes-lost' | 'no-lost' | 'yes-kept';
@@ -55,7 +53,7 @@ function K27Switch() {
   const make = useMemo(() => stained(dmgMake({}), [DMGC.name], { k27m: k27 ? 1 : 0, k27me3: block ? 0 : 1 }), [k27, block]); const key = `gp-sw-${k27 ? 1 : 0}${block ? 1 : 0}`; const pick = (m: Mode) => { setMode(m); setPred(null); clock.setT(0); clock.setRunning(false); };
   const X = (i: number) => 20 + i * 24.6; const stuck = row.findIndex((r) => r.mut); const walker = t < 1 ? 3 : mode === 'k27m' ? Math.max(0, stuck) : mode === 'ezhip' ? 3 : Math.min(TAILS - 1, 3 + Math.floor(t) - 1); const mutN = row.filter((r) => r.mut).length;
   return (
-    <Frame id="k27-switch" title="The K27 switch" sub="Change one amino acid, watch the mark stop spreading, then predict what the two stains will show." src={['gp-lewis', 'gp-jain', 'gp-haru', 'gp-venneti']}>
+    <Frame id="k27-switch" title="The K27 switch" sub="Change one amino acid, watch the mark stop spreading, then predict what the two stains will show." src={['gp-lewis', 'gp-jain', 'gp-haru', 'gp-bechet']}>
       <Segmented label="What is in the cell?" value={mode} options={(Object.keys(SWITCH) as Mode[]).map((v) => ({ v, l: SWITCH[v].l }))} onChange={pick} />
       <svg viewBox="0 0 360 150" className="mt-3 h-auto w-full" role="img" aria-label={`${S.l}: ${pc} percent of histones marked`}>
         <title>{`Chromatin with ${S.l}, ${pc} percent marked`}</title>
@@ -135,7 +133,7 @@ const PSITE: Record<PairDx, string[]> = { dmg: ['pons', 'thalamus'], ezhip: ['th
 function K27Pairs() {
   const q = useQuiz<PairDx>(1); const c = useMemo(() => pairCase(q.seed), [q.seed]); const [st, setSt] = useState('he'); const make = useMemo(() => pairMake(c.dx), [c.dx]); const A = PAIR.find((p) => p.v === c.dx); const [m, setM] = useState(false); const [k, setK] = useState(false); const [v, setV] = useState(true); const r = readPair(m, k, v);
   return (
-    <Frame id="k27-pairs" title="Read the pair" sub="Endless biopsies, two stains each. Check the control first, then the pair, then the growth pattern." src={['gp-bechet', 'gp-pajtler', 'gp-vcs', 'gp-rgnt', 'gp-fda']}>
+    <Frame id="k27-pairs" title="Read the pair" sub="Endless biopsies, two stains each. Check the control first, then the pair, then the growth pattern." src={['gp-bechet', 'gp-pratt', 'gp-prc2', 'gp-rgnt', 'gp-c11', 'gp-fda']}>
       <div className="grid gap-4 md:grid-cols-[3fr_2fr]">
         <Scope tissue={`gp-pair-${c.dx}`} make={make} seed={q.seed} stains={['he', 'k27m', 'k27me3', 'olig2', 'ema']} stain={st} onStain={setSt} labels={!!q.guess} title={`Biopsy number ${q.seed}`} />
         <div className="min-w-0 space-y-3">
@@ -170,7 +168,7 @@ function HggFinder() {
   const [f, setF] = useState<Found>(HPRE[1].f); const q = useQuiz<Type>(1); const [quiz, setQuiz] = useState(false); const F = quiz ? hggCase(q.seed) : f; const r = findType(F); const T = TYPES[r.type]; const open = !quiz || !!q.guess; const set = (x: Partial<Found>) => { setQuiz(false); setF({ ...F, ...x }); };
   const fact: [string, string, boolean][] = [['H3 K27M', F.k27m ? 'positive' : 'negative', F.k27m], ['H3K27me3', F.me3 ? 'kept' : 'lost', !F.me3], ['H3 G34R', F.g34 ? 'positive' : 'negative', F.g34], ['IDH1 R132H', F.idh ? 'positive' : 'negative', F.idh], ['OLIG2', F.olig2 ? 'positive' : 'negative', !F.olig2], ['ATRX', F.atrx ? 'kept' : 'lost', !F.atrx], ['p53', F.p53 ? 'strong' : 'weak', F.p53], ['Fusion', F.fusion || 'none', !!F.fusion], ['Gene gain', F.amp || 'none', !!F.amp], ['BRAF V600E', F.v600 ? 'positive' : 'negative', F.v600], ['Repair proteins', F.mmr ? 'kept' : 'lost', !F.mmr]];
   return (
-    <Frame id="child-hgg-finder" title="Which high-grade glioma?" sub="Six gates in a fixed order. Set the findings and see which gate opens, or sign out generated patients." src={['gp-who', 'gp-c11', 'gp-mackay', 'gp-gianno', 'gp-ihg26']}>
+    <Frame id="child-hgg-finder" title="Which high-grade glioma?" sub="Six gates in a fixed order. Set the findings and see which gate opens, or sign out generated patients." src={['gp-who', 'gp-c11', 'gp-mackay', 'gp-rev22', 'gp-ihg26']}>
       <div className="flex flex-wrap gap-1.5">{HPRE.map((p) => <Chip key={p.l} on={!quiz && f === p.f} onClick={() => { setQuiz(false); setF(p.f); }}>{p.l}</Chip>)}<Button variant="soft" onClick={() => { if (quiz || q.guess) q.next(); setQuiz(true); }}><Shuffle className="h-4 w-4" /> Test me</Button></div>
       <div className="mt-3 grid gap-4 md:grid-cols-2">
         <div className="min-w-0 space-y-3">
@@ -298,8 +296,8 @@ function MapkBoard() {
             <text x={82} y={141} fontSize={10.5} textAnchor="end" fill="currentColor">{l === 'v600e' ? 'single' : 'pair'}</text>
             <Box x={120} y={168} w={64} t="MEK" on={v > 1.6} cut={blocked.mek} /><Box x={120} y={212} w={64} t="ERK" on={v > 1.6} />
             {l === 'myb' && <><ellipse cx={270} cy={214} rx={50} ry={30} fill={hsl(270, 45, 45)} /><text x={270} y={212} fontSize={11.5} fontWeight={700} textAnchor="middle" fill="hsl(0 0% 100%)">MYB::QKI</text><text x={270} y={226} fontSize={10} textAnchor="middle" fill="hsl(0 0% 100%)">in the nucleus</text></>}
-            {Array.from({ length: beats }, (_, i) => { const u = (clock.t * (0.25 + v * 0.07) + i / beats) % 1; return <circle key={i} cx={140 + 24 * Math.sin(u * 7 + i)} cy={196 + u * 58} r={3.2} fill={hsl(18, 90, 55)} stroke="currentColor" strokeWidth={0.4} />; })}
-            <text x={152} y={256} fontSize={11} fontWeight={700} textAnchor="middle" fill="currentColor">{`output ${v.toFixed(1)} x normal`}</text>
+            {Array.from({ length: beats }, (_, i) => { const u = (clock.t * (0.25 + v * 0.07) + i / beats) % 1; return <circle key={i} cx={152 + (i % 2 ? 1 : -1) * (10 + u * (22 + (i * 7) % 40))} cy={242 + u * 16} r={3.2} fill={hsl(18, 90, 55)} stroke="currentColor" strokeWidth={0.4} />; })}
+            <text x={110} y={223} fontSize={11} fontWeight={700} textAnchor="end" fill="currentColor">{`output ${v.toFixed(1)} x`}</text><text x={110} y={237} fontSize={11} textAnchor="end" fill="currentColor">normal</text>
           </svg>
           <Button variant="ghost" onClick={() => clock.setRunning(!clock.running)}>{clock.running ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />} {clock.running ? 'Pause' : 'Play'}</Button>
         </div>
@@ -326,9 +324,9 @@ function AngioSpotter() {
   const q = useQuiz<Angio>(1); const c = useMemo(() => angioCase(q.seed), [q.seed]); const A = AG[c.dx]; const [st, setSt] = useState('he'); const [tip, setTip] = useState(''); const make = useMemo(() => (c.dx === 'ag' ? angiocentric({ spokes: 0.3 + (q.seed % 4) * 0.2 }) : c.dx === 'ep' ? gpEpMake() : undefined), [c.dx, q.seed]);
   const tap = (h: Hit) => setTip(h.cell ? (h.cell.k.name === ANGIO.name || h.cell.k.name === EPN.name || h.cell.k.name.startsWith('tumor') ? 'Tumor cell. How far is it from the nearest vessel wall, and which way does it point?' : `That is a ${h.cell.k.name}. ${h.cell.k.text ?? ''}`) : 'Only background here.');
   return (
-    <Frame id="angio-spotter" title="Cells round the vessel: which tumor?" sub="Endless cortex from people with seizures. Ask how the cells sit on the vessel." src={['gp-ni', 'gp-beijing', 'gp-band', 'gp-ag25']}>
+    <Frame id="angio-spotter" title="Cells round the vessel: which tumor?" sub="Endless cortex from people with seizures. Ask how the cells sit on the vessel." src={['gp-mybsj', 'gp-beijing', 'gp-band']}>
       <div className="grid gap-4 md:grid-cols-[3fr_2fr]">
-        <Scope tissue={c.dx === 'astro' ? 'astro2' : `${A.tissue}-${c.dx === 'ag' ? q.seed % 4 : 0}`} make={make} seed={q.seed} stains={['he', 'neun', 'ema', 'olig2', 'gfap', 'idh']} stain={st} onStain={setSt} labels={!!q.guess} onPick={tap} title={`Resection number ${q.seed}`} />
+        <Scope tissue={c.dx === 'astro' ? 'astro2' : `${A.tissue}-${c.dx === 'ag' ? q.seed % 4 : 0}`} make={make} seed={q.seed} stains={['he', 'neun', 'ema', 'olig2', 'gfap', 'idh']} stain={st} onStain={setSt} labels={!!q.guess} onPick={tap} start={{ x: 0, y: 0, w: 720 }} title={`Resection number ${q.seed}`} />
         <div className="min-w-0 space-y-3">
           <p className="rounded-xl bg-muted/60 p-3 text-sm"><b>Age {c.age}.</b> Seizures for {c.years} {c.years === 1 ? 'year' : 'years'}. {['Frontal', 'Temporal', 'Parietal'][q.seed % 3]} lesion, no enhancement.</p>
           <p className="min-h-[2.5rem] text-sm" aria-live="polite">{tip || 'Tap a cell to ask what it is.'}</p>
@@ -336,7 +334,7 @@ function AngioSpotter() {
           {q.guess && <><Verdict tone={q.guess === c.dx ? 'ok' : 'warn'} title={A.l}>{A.end}</Verdict><ul className="space-y-1 text-sm">{A.rows.map(([a, b]) => <li key={a}><b>{a}:</b> {b}</li>)}</ul><Next onClick={() => { q.next(); setSt('he'); setTip(''); }} /></>}
         </div>
       </div>
-      <div className="mt-4 border-t pt-4"><div className="mb-2 text-sm font-medium">One vessel each, high power</div><div className="grid grid-cols-3 gap-2">{([['angiocentric', 'Touches the wall', 0], ['gp-pfa', 'Keeps a halo', 1], ['astro2', 'Takes no notice', 2]] as [string, string, number][]).map(([t, l, i]) => <figure key={t}><Slide tissue={t} seed={1} view={[{ x: 290, y: 90, w: 180 }, { x: 260, y: 20, w: 180 }, { x: 240, y: 180, w: 180 }][i]} bar={false} title={l} /><figcaption className="mt-1 text-xs">{l}</figcaption></figure>)}</div></div>
+      <div className="mt-4 border-t pt-4"><div className="mb-2 text-sm font-medium">One vessel each, high power</div><div className="grid grid-cols-3 gap-2">{([['angiocentric', 'Touches the wall', 0], ['gp-pfa', 'Keeps a halo', 1], ['astro2', 'Takes no notice', 2]] as [string, string, number][]).map(([t, l, i]) => <figure key={t}><Slide tissue={t} seed={1} view={[{ x: 358, y: 62, w: 180 }, { x: 338, y: 212, w: 180 }, { x: 240, y: 180, w: 180 }][i]} bar={false} title={l} /><figcaption className="mt-1 text-xs">{l}</figcaption></figure>)}</div></div>
     </Frame>
   );
 }
