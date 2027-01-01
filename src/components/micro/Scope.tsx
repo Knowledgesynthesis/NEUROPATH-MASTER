@@ -11,7 +11,7 @@ const ZOOMS = [{ w: W, l: 'Low' }, { w: 380, l: 'Medium' }, { w: 180, l: 'High' 
 export function Scope({ tissue, make, seed = 1, stains, stain, onStain, labels = true, onPick, marks, title, start = FULL, children }: {
   tissue: string; make?: Tissue['make']; seed?: number; stains?: string[]; stain?: string; onStain?: (s: string) => void; labels?: boolean; onPick?: (h: Hit) => void; marks?: { x: number; y: number; r: number; hue?: number; label?: string }[]; title: string; start?: View; children?: ReactNode;
 }) {
-  const [v, setV] = useState<View>(start); const [own, setOwn] = useState('he'); const [pins, setPins] = useState(false); const list = stains ?? TISSUES[tissue]?.stains ?? ['he']; const now = stain ?? (list.includes(own) ? own : list[0]); const s = dyeOf(now); const fd = field(tissue, seed, make); const go = (dx: number, dy: number) => setV((o) => keep({ ...o, x: o.x + dx * o.w * 0.35, y: o.y + dy * o.w * 0.35 * (H / W) }));
+  const [v, setV] = useState<View>(start); const [own, setOwn] = useState(''); const [pins, setPins] = useState(false); const list = stains ?? TISSUES[tissue]?.stains ?? ['he']; const now = stain ?? (list.includes(own) ? own : list[0]); const s = dyeOf(now); const fd = field(tissue, seed, make); const go = (dx: number, dy: number) => setV((o) => keep({ ...o, x: o.x + dx * o.w * 0.35, y: o.y + dy * o.w * 0.35 * (H / W) }));
   const btn = 'inline-flex h-8 min-w-8 items-center justify-center rounded-lg border px-2 text-xs font-medium transition hover:bg-muted disabled:opacity-40'; const still = v.w >= W;
   return (
     <div className="min-w-0 space-y-2">
