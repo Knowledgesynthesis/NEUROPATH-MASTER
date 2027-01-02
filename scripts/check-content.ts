@@ -11,6 +11,8 @@ import * as M from '@/lib/clinical';
 import { TISSUES, field } from '@/micro';
 import { paint } from '@/micro/tissue';
 import { STAINS } from '@/micro/stains';
+import { ACTIONS, LIST, SITES } from '@/desk/data';
+import { chances, onSlide, play, unknown } from '@/desk/engine';
 import { ELSEWHERE, NOTES } from '@/content/notes';
 
 const errs: string[] = [];
@@ -106,6 +108,18 @@ for (const [k, t] of Object.entries(TISSUES)) for (const seed of [1, 2]) {
   for (const v of [{ x: 0, y: 0, w: 720 }, { x: 200, y: 150, w: 180 }]) if (paint(f, STAINS.he, v).some((p) => /NaN|undefined|Infinity/.test(p.d))) fail(`tissue ${k}: broken drawing`);
 }
 console.log(`Microscope: ${Object.keys(TISSUES).length} tissues, ${Object.keys(STAINS).length} stains.`);
+
+// The sign-out desk: every chance table adds up, the table agrees with the picture, and a careful player names most slides with few looks
+let hit = 0, all = 0, looks = 0;
+for (const d of LIST) {
+  if (!topicIds.has(d.topic)) fail(`desk ${d.id}: unknown topic ${d.topic}`); for (const k of Object.keys(d.site)) if (!SITES[k]) fail(`desk ${d.id}: unknown site ${k}`); for (const k of d.slides) if (!TISSUES[k]) fail(`desk ${d.id}: unknown slide ${k}`); for (const k of d.on) if (!ACTIONS.some((x) => x.id === k)) fail(`desk ${d.id}: unknown stain ${k}`);
+  for (const k of Object.keys(d.p)) { const a = ACTIONS.find((x) => x.id === k); if (!a) fail(`desk ${d.id}: unknown look ${k}`); else for (const o of Object.keys(d.p[k])) if (!a.out.some((x) => x.id === o)) fail(`desk ${d.id}: unknown answer ${k} ${o}`); if (Object.values(d.p[k]).reduce((s, v) => s + v, 0) > 1.0001) fail(`desk ${d.id}: ${k} adds to more than 1`); }
+  for (const a of ACTIONS) { const t = chances(d, a).reduce((s, v) => s + v, 0); if (!(Math.abs(t - 1) < 1e-6)) fail(`desk ${d.id}: ${a.id} adds to ${t}`); }
+  for (const k of d.slides) for (const a of ACTIONS) if (a.dye && a.dye !== 'ki67' && !d.p[a.id] && onSlide(d, k, 3, a) !== d.on.includes(a.id)) fail(`desk ${d.id}: ${a.id} on slide ${k} does not match the table`);
+  let ok = 0; for (let s = 1; s <= 12; s++) { const g = play(unknown(s * 131, 'any', d.id)); if (g.right) ok++; looks += g.n; } hit += ok; all += 12; if (ok < 8) fail(`desk ${d.id}: a careful player finds only ${ok} of 12`);
+}
+if (hit / all < 0.9) fail(`desk: a careful player finds only ${Math.round((100 * hit) / all)}%`);
+console.log(`Desk: ${LIST.length} diagnoses, a careful player names ${Math.round((100 * hit) / all)}% with ${(looks / all).toFixed(1)} looks.`);
 
 if (errs.length) {
   console.error(`Content check failed (${errs.length}):\n- ${errs.join('\n- ')}`);

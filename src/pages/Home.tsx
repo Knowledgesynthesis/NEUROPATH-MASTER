@@ -11,7 +11,17 @@ import { Ring } from '@/components/ui/Ring';
 import { TopicIcon } from '@/components/ui/TopicIcon';
 
 const CHANGED: string[] = [
-  'In progress.',
+  'A microscope made of numbers: more than 430 tissues that you can zoom, move and stain again with 114 stains, always on the same cells.',
+  'The sign-out desk: endless unknown slides with 40 diagnoses. Order stains, watch the odds move, sign the case.',
+  'All old modules rebuilt, and new ones for ependymoma, the sella, head injury, prion disease, epilepsy, the newborn brain, muscle and nerve.',
+  'Glioblastoma corrected: one of five features is enough, and tissue without necrosis can still be grade 4.',
+  'Astrocytoma: loss of both CDKN2A/B copies makes grade 4, and the 2026 proposal for counting mitoses is shown beside the 2021 rule.',
+  'Meningioma corrected: papillary and rhabdoid looks no longer mean grade 3 by themselves. A TERT promoter mutation does.',
+  'NMOSD moved out of demyelination: the target is the astrocyte, and aquaporin-4 goes first.',
+  'Loss of INI1 is no longer called proof of AT/RT: other tumors lose it too.',
+  'Chromosome plots and methylation maps to read, with a slider for how much tumor is in the tube.',
+  'Dementia staged by hand: amyloid, tangles, plaques, Lewy bodies, TDP-43 and CTE, on brain maps.',
+  'Children beside adults on every subject, from germinal matrix bleeding to posterior fossa tumors.',
 ];
 
 export default function Home() {
@@ -28,7 +38,7 @@ export default function Home() {
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
           <div className="min-w-0 flex-1">
             <h1 className="text-3xl font-bold tracking-tight">Neuropath Master</h1>
-            <p className="mt-2 max-w-xl text-muted-foreground">Neuropathology from tissue to diagnosis, with a microscope that is generated in your browser.</p>
+            <p className="mt-2 max-w-xl text-muted-foreground">Neuropathology from the first look at low power to the signed report. Change the stain and the same cells answer. For residents, students and anyone who reads a report and wants to know what it rests on.</p>
             <div className="mt-4 flex flex-wrap gap-2">
               <Link to={`/learn/${next.id}`} className="inline-flex items-center gap-1 rounded-xl bg-primary px-4 py-2 font-medium text-primary-foreground">{overall > 0 ? 'Continue' : 'Start'}: {next.name} <ArrowRight className="h-4 w-4" /></Link>
               <Link to="/desk" className="inline-flex items-center gap-1 rounded-xl border px-4 py-2 font-medium">Sign out a case</Link>

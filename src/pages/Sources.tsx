@@ -18,7 +18,7 @@ export default function Sources() {
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Sources and how they were checked</h1>
-        <p className="mt-1 text-muted-foreground">Definitions, criteria, doses, cutoffs, time windows and trial results were checked in December 2026 and on January 1, 2027 against the guideline, label or paper they come from: ACR, EULAR, KDIGO, AHA, ASAS, GRAPPA, NICE, CDC, FDA and WHO documents, drug labels and the original trials. Some guidelines are closed or could be read only in summaries: their numbers were confirmed in open documents that state them, and are written here in our own words. Every drawing, film, slide and curve is generated; no patient image is copied. An asterisk marks one of the {partial} sources read only as an abstract, a summary or a secondary quote.</p>
+        <p className="mt-1 text-muted-foreground">Definitions, criteria, grades, cutoffs, stain results and trial results were checked in December 2026 and on January 1, 2027 against the paper, guideline or label they come from: the WHO 2021 classification and the cIMPACT-NOW updates as published in open papers, EANO, NIA-AA, RANO, CDC and FDA documents, and the original studies. The WHO book itself is closed: its rules were confirmed in open papers that state them, and are written here in our own words. Every slide, map, curve and tracing is generated; no patient image is copied. An asterisk marks one of the {partial} sources read only as an abstract, a summary or a secondary quote.</p>
       </div>
       <section className="rounded-2xl border border-amber-500/40 bg-amber-500/5 p-4">
         <h2 className="font-semibold">Not confirmed in full text</h2>
@@ -28,8 +28,9 @@ export default function Sources() {
         <h2 className="font-semibold">Not covered here</h2>
         <ul className="mt-2 space-y-1.5">
           {NOTES.map((n) => <li key={n.id}>{n.name}: guideline links only, on <Link to={`/learn/${n.id}`} className="font-medium text-primary hover:underline">its own page</Link>.</li>)}
-          <li>Treating lung clots, overdose and poisoning, breathing tubes and sedation, and pressure plans for scleroderma renal crisis. Each is named where it matters, with the place to go.</li>
-          <li>Many curves, odds and simulated patients are teaching models, not patient data. Each tool that uses one says so. The clinic is one of them: its chances are rounded teaching values.</li>
+          <li>How to clean instruments after prion disease (the CDC page is linked), poisons, and the germs of bioterrorism.</li>
+          <li>Full treatment plans. A drug is named where a stain or a gene opens it.</li>
+          <li>Slides, curves and odds are teaching models, not patient data. Each tool that uses one says so. The sign-out desk is one of them: its chances are rounded teaching values.</li>
           {Object.values(ELSEWHERE).map((e) => <li key={e.text}>{e.text} {e.links.map((l) => <a key={l.url} href={l.url} target="_blank" rel="noreferrer" className="font-medium text-primary hover:underline">{l.label}</a>)}</li>)}
         </ul>
       </section>
