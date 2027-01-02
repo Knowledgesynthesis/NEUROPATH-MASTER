@@ -373,7 +373,7 @@ function SftTool() {
       <div className="grid gap-4 md:grid-cols-2">
         <div className="min-w-0 space-y-2"><Slide tissue={`mn-sftg-${nec}`} make={look} seed={3} pins={nec} title={`Solitary fibrous tumor ${nec ? 'with' : 'without'} necrosis`} />
           <svg viewBox="0 0 360 150" className="h-auto w-full" role="img" aria-label={`Grade map: grade ${g}`}><title>{`Grade map: grade ${g}`}</title>
-            <rect x={X(0)} y={16} width={X(5) - X(0)} height={96} fill={hsl(150, 55, 45)} fillOpacity={0.75} /><rect x={X(5)} y={16} width={X(15.6) - X(5)} height={48} fill={hsl(0, 70, 52)} fillOpacity={0.8} /><rect x={X(5)} y={64} width={X(15.6) - X(5)} height={48} fill={hsl(40, 85, 50)} fillOpacity={0.8} />
+            <rect x={X(0)} y={16} width={X(5) - X(0)} height={96} fill={hsl(150, 45, 60)} /><rect x={X(5)} y={16} width={X(15.6) - X(5)} height={48} fill={hsl(0, 75, 68)} /><rect x={X(5)} y={64} width={X(15.6) - X(5)} height={48} fill={hsl(40, 85, 60)} />
             <g fontSize={12} fontWeight={700} textAnchor="middle" fill={hsl(0, 0, 8)}><text x={X(2.5)} y={68}>grade 1</text><text x={X(10.3)} y={34}>grade 3</text><text x={X(10.3)} y={102}>grade 2</text></g>
             <g fontSize={10.5} fill="currentColor"><text x={68} y={43} textAnchor="end">necrosis</text><text x={68} y={91} textAnchor="end">none</text>{[0, 5, 10, 15].map((v) => <text key={v} x={X(v)} y={126} textAnchor="middle">{v}</text>)}<text x={X(7.5)} y={143} textAnchor="middle">mitoses in 10 high-power fields</text></g>
             <circle cx={X(Math.min(n, 15))} cy={nec ? 50 : 78} r={7} fill={hsl(hue, 80, 92)} stroke={hsl(0, 0, 8)} strokeWidth={2.5} />

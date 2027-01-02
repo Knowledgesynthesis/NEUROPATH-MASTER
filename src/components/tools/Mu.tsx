@@ -206,7 +206,7 @@ function Regrouping() {
                 <rect x={x - 14} y={2} width={28} height={52} fill="transparent" />
                 <path d={`M${x} ${26}V50`} stroke={gone ? 'currentColor' : OWN(i)} strokeWidth={gone ? 1 : 1.5 + Math.min(4, u.n / 9)} strokeDasharray={gone ? '2 3' : undefined} opacity={gone ? 0.4 : 1} />
                 <path d={`M${x - 9} 20L${x - 3} 8L${x + 5} 9L${x + 10} 19L${x + 3} 28L${x - 5} 28Z`} fill={gone ? 'none' : OWN(i)} stroke="currentColor" strokeWidth={unit === i ? 2.4 : 0.8} strokeDasharray={gone ? '2 2' : undefined} />
-                {gone ? <path d={`M${x - 6} 12L${x + 6} 24M${x + 6} 12L${x - 6} 24`} stroke={hsl(0, 75, 50)} strokeWidth={2} /> : <text x={x} y={22} fontSize={10} fontWeight={700} textAnchor="middle" fill="#ffffff">{u.type}</text>}
+                {gone ? <path d={`M${x - 6} 12L${x + 6} 24M${x + 6} 12L${x - 6} 24`} stroke={hsl(0, 75, 50)} strokeWidth={2} /> : <text x={x} y={22} fontSize={10} fontWeight={700} textAnchor="middle" fill="#ffffff" stroke="hsl(0 0% 12%)" strokeWidth={2.5} paintOrder="stroke">{u.type}</text>}
               </g>); })}
             <g transform="translate(0 58)"><rect width={360} height={270} fill="#fbf8f1" />
               {m.fibers.map((f, i) => { const hot = unit === null || f.now === unit; const fill = view === 'type' ? (f.free ? '#d8b7a0' : f.type === '1' ? '#ead9bf' : '#5f3d28') : f.free ? '#e5e7eb' : OWN(f.now); return f.poly.length > 2 ? <path key={i} d={shape(f, 0.2, f.size < 0.45)} fill={fill} opacity={hot ? 1 : 0.25} stroke={unit !== null && hot && !f.free ? hsl(210, 90, 45) : f.now !== f.own && !f.free ? hsl(160, 70, 38) : 'none'} strokeWidth={unit !== null && hot ? 2 : 1.4} /> : null; })}
