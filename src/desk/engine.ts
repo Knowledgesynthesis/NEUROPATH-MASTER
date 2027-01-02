@@ -1,7 +1,7 @@
 import { field } from '@/micro';
 import { STAINS } from '@/micro/stains';
 import { count } from '@/micro/tissue';
-import { ACT, ACTIONS, DXS, LIST, SITES, type Action, type Dx } from './data';
+import { ACT, ACTIONS, DXS, LIST, SEEN, SITES, type Action, type Dx } from './data';
 
 const rng = (seed: number) => { let t = (seed * 2654435761) >>> 0; return () => { t = (t + 0x6d2b79f5) >>> 0; let r = Math.imul(t ^ (t >>> 15), 1 | t); r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r; return ((r ^ (r >>> 14)) >>> 0) / 4294967296; }; };
 /** Chance of each answer in this disease: what is listed is used, the rest follows the background. Stains follow the slide, with a little room for doubt. */
@@ -49,7 +49,8 @@ export function unknown(seed: number, who: Who = 'any', force?: string): Case {
   age = age < 2 ? Math.max(0.5, Math.round(age * 2) / 2) : Math.floor(age); const female = R() < d.f;
   const keys = Object.keys(d.site); const site = keys[weighted(R, keys.map((k) => d.site[k]))]; const slide = d.slides[Math.floor(R() * d.slides.length)];
   const answers: Record<string, number> = {};
-  for (const x of ACTIONS) answers[x.id] = x.dye && x.dye !== 'ki67' ? (onSlide(d, slide, seed, x) ? 0 : 1) : x.dye === 'ki67' ? x.out.findIndex((o) => o.id === (d.cells.source === '$^' ? 'low' : kiBand(shareOf(d, slide, seed, 'ki67')))) : weighted(R, chances(d, x));
+  const reads = ['low', 'high', 'extra'];
+  for (const x of ACTIONS) answers[x.id] = x.group === 'read' ? x.out.findIndex((o) => o.id === SEEN[slide][reads.indexOf(x.id)]) : x.dye && x.dye !== 'ki67' ? (onSlide(d, slide, seed, x) ? 0 : 1) : x.dye === 'ki67' ? x.out.findIndex((o) => o.id === (d.cells.source === '$^' ? 'low' : kiBand(shareOf(d, slide, seed, 'ki67')))) : weighted(R, chances(d, x));
   return { seed, dx: d.id, age, female, site, slide, answers };
 }
 /** Odds of every disease from age, sex, site and what has been seen so far. */

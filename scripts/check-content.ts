@@ -11,7 +11,7 @@ import * as M from '@/lib/clinical';
 import { TISSUES, field } from '@/micro';
 import { paint } from '@/micro/tissue';
 import { STAINS } from '@/micro/stains';
-import { ACTIONS, LIST, SITES } from '@/desk/data';
+import { ACTIONS, LIST, SEEN, SITES } from '@/desk/data';
 import { chances, onSlide, play, unknown } from '@/desk/engine';
 import { ELSEWHERE, NOTES } from '@/content/notes';
 
@@ -116,6 +116,7 @@ for (const d of LIST) {
   for (const k of Object.keys(d.p)) { const a = ACTIONS.find((x) => x.id === k); if (!a) fail(`desk ${d.id}: unknown look ${k}`); else for (const o of Object.keys(d.p[k])) if (!a.out.some((x) => x.id === o)) fail(`desk ${d.id}: unknown answer ${k} ${o}`); if (Object.values(d.p[k]).reduce((s, v) => s + v, 0) > 1.0001) fail(`desk ${d.id}: ${k} adds to more than 1`); }
   for (const a of ACTIONS) { const t = chances(d, a).reduce((s, v) => s + v, 0); if (!(Math.abs(t - 1) < 1e-6)) fail(`desk ${d.id}: ${a.id} adds to ${t}`); }
   for (const k of d.slides) for (const a of ACTIONS) if (a.dye && a.dye !== 'ki67' && !d.p[a.id] && onSlide(d, k, 3, a) !== d.on.includes(a.id)) fail(`desk ${d.id}: ${a.id} on slide ${k} does not match the table`);
+  for (const k of d.slides) ['low', 'high', 'extra'].forEach((w, i) => { if (!((d.p[w]?.[SEEN[k]?.[i]] ?? 0) >= 0.1)) fail(`desk ${d.id}: reading ${w} of slide ${k} is not in the table`); });
   let ok = 0; for (let s = 1; s <= 12; s++) { const g = play(unknown(s * 131, 'any', d.id)); if (g.right) ok++; looks += g.n; } hit += ok; all += 12; if (ok < 8) fail(`desk ${d.id}: a careful player finds only ${ok} of 12`);
 }
 if (hit / all < 0.9) fail(`desk: a careful player finds only ${Math.round((100 * hit) / all)}%`);
