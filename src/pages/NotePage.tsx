@@ -21,7 +21,7 @@ export default function NotePage({ id }: { id: string }) {
       <Link to="/learn" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" /> All topics</Link>
       <div className="flex items-center gap-3">
         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl" style={{ background: `hsl(${n.hue} 70% 50% / .15)` }}>
-          <TopicIcon name={n.icon} className="h-7 w-7" style={{ color: `hsl(${n.hue} 65% 45%)` }} />
+          <TopicIcon name={n.icon} className="h-7 w-7" style={{ color: `hsl(${n.hue} 65% var(--tl))` }} />
         </div>
         <div>
           <h1 className="text-2xl font-bold">{n.name}</h1>

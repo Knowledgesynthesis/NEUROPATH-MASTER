@@ -16,7 +16,7 @@ export default function CasePage() {
   return (
     <div className="mx-auto max-w-2xl">
       <Link to="/cases" className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" /> Cases</Link>
-      <div className="text-xs font-semibold uppercase tracking-wide" style={{ color: `hsl(${t.hue} 65% 45%)` }}>{t.name}</div>
+      <div className="text-xs font-semibold uppercase tracking-wide" style={{ color: `hsl(${t.hue} 65% var(--tl))` }}>{t.name}</div>
       <h1 className="text-2xl font-bold">{c.title}</h1>
       <p className="mb-4 mt-1 rounded-xl bg-muted/60 p-3 text-sm">{c.setting}</p>
       <Card className="p-4 sm:p-6"><CasePlayer key={c.id} c={c} /></Card>
