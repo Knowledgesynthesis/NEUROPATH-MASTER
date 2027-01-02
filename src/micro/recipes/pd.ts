@@ -20,6 +20,7 @@ export const KARYO: Kind = { ...REDN, name: 'neuron with karyorrhexis', r: 2.1, 
 const balloonedN = (name: string, cyto: Kind['cyto'], text: string, extra: Partial<Kind> = {}): Kind => ({ name, r: 4.7, tone: 0.28, chrom: 'open', nucleolus: 0.7, body: 3.5, be: 1.15, ecc: 1, cyto, shape: 'round', edge: true, proc: 2, reach: 5, procW: 2.6, vary: 0.25, marks: { neun: ['nuc', 0.9], nf: ['cyto', 0.3, 0.4], cd68: ['gran', 0.3], syn: 0, gfap: 0 }, text, ...extra });
 export const STORE = balloonedN('ballooned neuron', 'cyto', 'Body swollen with stored lipid, foamy, nucleus pushed to the edge, Nissl reduced to a rim.', { incl: [{ at: 'cyto', mat: 'foam', r: 0.17, shape: 'dots', n: 60 }, { at: 'cyto', mat: 'nissl', r: 0.11, shape: 'dots', n: 9 }] });
 export const NCLN = balloonedN('neuron with ceroid lipofuscin', 'cyto', 'Only mildly swollen, packed with yellow-brown granules that glow under ultraviolet light and survive paraffin.', { body: 2.6, ecc: 0.8, incl: [{ at: 'cyto', mat: 'lipofuscin', r: 0.19, shape: 'dots', n: 60 }], marks: { neun: ['nuc', 0.9], cd68: ['gran', 0.2], syn: 0 } });
+export const POMPEN = balloonedN('motor neuron with glycogen', 'nissl', 'Anterior horn cell swollen by glycogen: pale lakes that turn magenta on PAS.', { body: 2.9, ecc: 0.7, shape: 'poly', proc: 4, incl: [{ at: 'cyto', mat: 'glycogen', r: 0.3, shape: 'dots', n: 20 }], marks: { neun: ['nuc', 0.9], syn: 0 } });
 export const GAUCH: Kind = { ...FOAMY, name: 'Gaucher cell', r: 3.8, body: 4.4, cyto: 'pale', incl: [{ at: 'cyto', mat: 'mucin', r: 0.2, shape: 'skein', n: 12 }], text: 'Macrophage 20 to 100 um wide with a body like crumpled silk, heaped round vessels.' };
 
 /* ───────────── helpers ───────────── */
@@ -144,5 +145,6 @@ export const TISSUES_PD: Record<string, Tissue> = {
   'storage-neurons': { name: 'Ballooned neurons of a gangliosidosis', look: 'Every neuron is round and foamy, its nucleus pushed aside.', stains: ['he', 'pas', 'cd68', 'neun', 'gfap', 'nissl'], make: storage(STORE) },
   'pd-ncl': { name: 'Neuronal ceroid lipofuscinosis', look: 'Neurons packed with yellow-brown granules, many neurons already gone, gliosis between them.', stains: ['he', 'pas', 'cd68', 'gfap', 'neun'], make: storage(NCLN, 0.6) },
   'pd-gaucher': { name: 'Gaucher cells in the brain', look: 'Large macrophages with crumpled bodies crowd round vessels. The neurons are not swollen.', stains: ['he', 'pas', 'cd68', 'neun'], make: gaucher },
+  'pd-pompe': { name: 'Anterior horn in Pompe disease', look: 'Large motor neurons with pale lakes of glycogen in the body.', stains: ['he', 'pas', 'neun'], make: storage(POMPEN, 0.4) },
   leigh: { name: 'Leigh syndrome, basal ganglia', look: 'Spongy gray matter with too many plump capillaries. Neurons survive in the middle of it.', stains: ['he', 'gfap', 'cd34', 'neun', 'cd68'], make: leigh },
 };

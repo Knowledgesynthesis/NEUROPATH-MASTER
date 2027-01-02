@@ -28,7 +28,7 @@ export function hit(w: number, c: Cause): Malf {
   if (w < 6) return 'early';
   if (c === 'zika') return w < 24 ? 'small' : 'late';
   if (c === 'cmv') return w < 18 ? 'lis' : w <= 24 ? 'pmg' : 'late';
-  return w < 24 ? 'pmg' : w <= 34 ? 'wmi' : 'term';
+  return w < 14 ? 'early' : w < 24 ? 'pmg' : w <= 34 ? 'wmi' : 'term';
 }
 /** how deep the folds are, 0 smooth to 1 term */
 export const foldAt = (w: number) => ramp(w, 21, 39);

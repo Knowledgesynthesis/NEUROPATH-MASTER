@@ -67,15 +67,15 @@ export function grow(rec: Recipe, seed: number): Muscle {
   const key = `${seed}|${JSON.stringify(rec)}`; const hit = cache.get(key); if (hit) return hit;
   const R = rng(seed * 13 + 7); const w = rec.span ?? 600, h = w * 0.75; const frame = box(w, h, w * 0.12); const peri = rec.peri ?? w * 0.028;
   // bundles: one large one and the edges of its neighbors
-  const j = () => (R() - 0.5) * w * 0.09; const cs: Pt[] = [[w * 0.36 + j(), h * 0.44 + j()], [w * 0.98 + j(), h * 0.2 + j()], [w * 0.86 + j(), h * 1.08 + j()], [w * 0.1 + j(), h * 1.24 + j()]]; const cw = [w * w * 0.045, 0, 0, 0];
+  const j = () => (R() - 0.5) * w * 0.09; const mirror = (q: Pt): Pt => [seed % 2 ? q[0] : w - q[0], seed % 4 < 2 ? q[1] : h - q[1]]; const cs: Pt[] = [[w * 0.36 + j(), h * 0.44 + j()], [w * 0.98 + j(), h * 0.2 + j()], [w * 0.86 + j(), h * 1.08 + j()], [w * 0.1 + j(), h * 1.24 + j()]].map((q) => mirror(q as Pt)); const cw = [w * w * 0.045, 0, 0, 0];
   const rawFas = cs.map((a, i) => { let p = frame; cs.forEach((b, m) => { if (m === i) return; const d = Math.hypot(b[0] - a[0], b[1] - a[1]); const nx = (b[0] - a[0]) / d, ny = (b[1] - a[1]) / d; p = clip(p, nx, ny, a[0] * nx + a[1] * ny + (d * d + cw[i] - cw[m]) / (2 * d)); }); return p; });
   // the place where three bundles meet holds the vessels
   const knots: Pt[] = []; rawFas.forEach((p, i) => p.forEach((q) => { if (q[0] > w * 0.06 && q[0] < w * 0.94 && q[1] > h * 0.08 && q[1] < h * 0.92 && rawFas.some((o, m) => m !== i && o.some((z) => Math.hypot(z[0] - q[0], z[1] - q[1]) < 1)) && !knots.some((z) => Math.hypot(z[0] - q[0], z[1] - q[1]) < 20)) knots.push(q); }));
   const room = Math.min(34, w * 0.055) * (rec.perivasc ? 1.25 : 1); const fas = rawFas.map((p) => { let q = inset(p, peri / 2); const m = middle(p); for (const k of knots) { const d = Math.hypot(m[0] - k[0], m[1] - k[1]) || 1; if (distToEdges(p, k[0], k[1]) < 2) { const nx = (k[0] - m[0]) / d, ny = (k[1] - m[1]) / d; q = clip(q, nx, ny, k[0] * nx + k[1] * ny - room * 0.9); } } return q; });
   const fibers: Fiber[] = []; const one = rec.one ?? 0.4, x2 = rec.x ?? 0.45, cv = rec.cv ?? 0.13, gap = rec.gap ?? 1.6;
-  const ez = rec.edgeZone; const gs = rec.groupSmall; const patches: [number, number, number, FType | 'all'][] = []; if (gs) for (let i = 0; i < gs.n; i++) { const a = (i / gs.n) * TAU + R(); patches.push([w * (0.36 + Math.cos(a) * 0.23), h * (0.44 + Math.sin(a) * 0.28), gs.r, gs.both === false ? '1' : 'all']); }
+  const ez = rec.edgeZone; const gs = rec.groupSmall; const patches: [number, number, number, FType | 'all'][] = []; if (gs) for (let i = 0; i < gs.n; i++) { const a = (i / gs.n) * TAU + R(); const c = mirror([w * (0.36 + Math.cos(a) * 0.23), h * (0.44 + Math.sin(a) * 0.28)]); patches.push([c[0], c[1], gs.r, gs.both === false ? '1' : 'all']); }
   // patches of one type after reinnervation
-  const gseeds: [number, number, FType][] = []; if (rec.group) { const s = rec.group * rec.size[0]; for (let gx = -s; gx < w + s; gx += s) for (let gy = -s; gy < h + s; gy += s) gseeds.push([gx + (R() - 0.5) * s * 0.6, gy + (R() - 0.5) * s * 0.6, R() < one ? '1' : R() < x2 ? '2X' : '2A']); }
+  const gseeds: [number, number, FType][] = []; if (rec.group) { const s = rec.group * rec.size[0]; for (let gx = -s, ix = 0; gx < w + s; gx += s, ix++) for (let gy = -s, iy = 0; gy < h + s; gy += s, iy++) gseeds.push([gx + (R() - 0.5) * s * 0.5, gy + (R() - 0.5) * s * 0.5, (ix + iy + seed) % 2 ? '1' : R() < x2 ? '2X' : '2A']); }
   fas.forEach((fp, fi) => {
     if (fp.length < 3) return; const A = area(fp); const sites: Pt[] = [], want: number[] = [], diam: number[] = [], types: FType[] = [], flags: { ang?: boolean; patch?: boolean; hyper?: boolean; fat?: boolean }[] = []; let sum = 0; const xs = fp.map((q) => q[0]), ys = fp.map((q) => q[1]); const x0 = Math.min(...xs), y0 = Math.min(...ys), dx = Math.max(...xs) - x0, dy = Math.max(...ys) - y0;
     for (let t = 0; t < 9000 && sum < A * 0.985 && sites.length < 420; t++) {
@@ -84,7 +84,7 @@ export function grow(rec: Recipe, seed: number): Muscle {
       const base = rec.size[type === '1' ? 0 : type === '2A' ? 1 : 2]; let d = base * Math.max(0.35, 1 + gauss(R) * cv); const f: (typeof flags)[number] = {};
       if (rec.fat && R() < rec.fat * 0.55) { f.fat = true; d = Math.min(75, base * 1.1) * (0.85 + R() * 0.3); }
       else if (gs && patches.some((p) => Math.hypot(p[0] - x, p[1] - y) < p[2] && (p[3] === 'all' || p[3] === type))) { f.patch = true; d = base * gs.k * (0.75 + R() * 0.5); }
-      else if (rec.angular && R() < rec.angular * 2.2) { f.ang = true; d = base * (0.3 + R() * 0.16); }
+      else if (rec.angular && R() < rec.angular) { f.ang = true; d = base * (0.3 + R() * 0.16); }
       else if (rec.hyper && R() < rec.hyper) { f.hyper = true; d = base * (1.35 + R() * 0.3); }
       if (ez && e < ez.depth && !f.fat) d *= ez.k + (1 - ez.k) * 0.25 * R();
       if (e < d * 0.22) continue; if (sites.some((s, i) => Math.hypot(s[0] - x, s[1] - y) < (diam[i] + d) * 0.38)) continue;
@@ -165,8 +165,8 @@ const NET = new Map<number, { sites: Pt[]; near: number[][] }>();
 export function regroup(seed: number, lost: number, t: number, sprout = true): { fibers: UnitFiber[]; units: (Unit & { dead: number; n: number })[]; index: number; w: number; h: number } {
   const w = 360, h = 270, U = 12; const R = rng(seed * 17 + 5); let net = NET.get(seed); if (!net) { const r2 = rng(seed + 40); const s: Pt[] = []; for (let q = 0; q < 11; q++) for (let c = 0; c < 13; c++) s.push([(c + (q % 2 ? 0.75 : 0.25)) * (w / 13) + (r2() - 0.5) * 9, (q + 0.5) * (h / 11) + (r2() - 0.5) * 7]); net = { sites: s, near: pack(s, s.map(() => (w * h) / s.length), box(w, h, 0), 2).near }; if (NET.size > 12) NET.clear(); NET.set(seed, net); }
   const units: Unit[] = Array.from({ length: U }, (_, i) => ({ x: w * (0.14 + 0.24 * (i % 4)) + (R() - 0.5) * 50, y: h * (0.17 + 0.33 * Math.floor(i / 4)) + (R() - 0.5) * 40, type: i % 5 < 2 ? '1' : '2' }));
-  // in health a unit is scattered over a wide territory: nearest unit only after a large random push
-  const own = net.sites.map((s) => { let b = 1e9, k = 0; units.forEach((u, i) => { const d = Math.hypot(u.x - s[0], u.y - s[1]) * (0.35 + R() * 1.6) + R() * 60; if (d < b) { b = d; k = i; } }); return k; });
+  // in health a unit is scattered over a wide territory and rarely owns two neighbors
+  const own: number[] = []; net.sites.forEach((s, i) => { const w1 = units.map((u, k) => { const d = Math.hypot(u.x - s[0], u.y - s[1]); const clash = net!.near[i].filter((n) => n < i && units[own[n]].type === u.type).length; const mine = net!.near[i].some((n) => n < i && own[n] === k); return Math.exp(-((d / 190) ** 2)) * (mine ? 0.15 : 1) * 0.5 ** Math.max(0, clash - (u.type === '2' ? 1 : 0)); }); let r = R() * w1.reduce((a, b) => a + b, 0), k = 0; while (k < U - 1 && (r -= w1[k]) > 0) k++; own.push(k); });
   const order = units.map((_, i) => [R(), i]).sort((a, b) => a[0] - b[0]).map((v) => v[1]); const dead = units.map(() => 1e9); order.slice(0, Math.max(0, Math.min(U, lost))).forEach((u, i) => { dead[u] = 2 + i * 4; });
   const now = [...own], since = own.map(() => -99); const size = own.map(() => 1); const cap = units.map((_, i) => own.filter((o) => o === i).length * 3.2); const has = units.map((_, i) => own.filter((o) => o === i).length); const free = own.map(() => false);
   for (let m = 0; m <= Math.floor(t); m++) { now.forEach((u, i) => { if (!free[i] && dead[u] <= m) { free[i] = true; since[i] = m; has[u]--; } });
@@ -200,6 +200,19 @@ export function forearm(who: 'healthy' | 'mcardle', min: number): { lactate: num
 /** how many of 100 people with and without dermatomyositis test positive, and what a positive then means */
 export function predictive(sens: number, spec: number, prev: number) { const tp = sens * prev, fp = (1 - spec) * (1 - prev); const fn = (1 - sens) * prev, tn = spec * (1 - prev); return { ppv: tp + fp > 0 ? tp / (tp + fp) : 0, npv: tn + fn > 0 ? tn / (tn + fn) : 0 }; }
 
+/** a muscle built with sliders, and how a pathologist would sum it up */
+export interface Build { size: number; cv: number; angular: number; group: number; nec: number; scar: number }
+export function buildRecipe(b: Build): Recipe { const s = Math.max(10, Math.min(85, b.size)); return { span: Math.round(Math.max(190, Math.min(640, s * 11))), size: [s, s, s * 0.96], cv: b.cv / 100, round: Math.min(0.8, b.nec / 15 + b.scar / 160), gap: s > 30 ? 1.6 : 1, peri: Math.max(7, s * 0.35), ...(b.angular ? { angular: b.angular / 100 } : {}), ...(b.group > 1 ? { group: b.group } : {}), ...(b.nec ? { nec: b.nec / 100, regen: (b.nec * 1.2) / 100 } : {}), ...(b.scar ? { fibrosis: b.scar / 100, fat: b.scar / 900 } : {}) }; }
+export function readBuild(b: Build): { side: 'nerve' | 'muscle' | 'both' | 'none'; why: string[] } {
+  const nerve: string[] = [], muscle: string[] = []; if (b.angular >= 3) nerve.push('angular fibers'); if (b.group >= 3) nerve.push('groups of both types'); if (b.nec >= 2) muscle.push('dead and regenerating fibers'); if (b.scar >= 20) muscle.push('collagen between the fibers'); if (b.cv > 25 && !nerve.length) muscle.push('a variability above 250');
+  return nerve.length && muscle.length ? { side: 'both', why: [...nerve, ...muscle] } : nerve.length ? { side: 'nerve', why: nerve } : muscle.length ? { side: 'muscle', why: muscle } : { side: 'none', why: [] };
+}
+/** what the Duchenne label and the follow-up data say at a given age */
+export function dmdAt(age: number, steroid: boolean, walks: boolean): { scar: number; fat: number; fiber: number; walk: 'walks' | 'window' | 'lost'; open: string[] } {
+  const a = Math.max(0, Math.min(25, age)); const first = steroid ? 12 : 10, last = steroid ? 16 : 13; const slow = steroid ? 0.78 : 1; const x = a * slow;
+  return { scar: Math.min(1.25, 0.06 + x * 0.075), fat: Math.min(0.55, Math.max(0, x - 3) * 0.035), fiber: NORMS[NORMS.reduce((b, n, i) => (Math.abs(n.mid - a) < Math.abs(NORMS[b].mid - a) ? i : b), 0)].m[0], walk: a < first ? 'walks' : a < last ? 'window' : 'lost', open: [...(a >= 2 ? ['vamo'] : []), ...(a >= 4 && walks ? ['gene'] : []), ...(a >= 6 ? ['givi'] : [])] };
+}
+
 export const TESTS: SelfTest[] = [
   ['lesser diameter of a 40 by 90 oblong is its short side', lesser([[0, 0], [90, 0], [90, 40], [0, 40]]), 40, 1e-6],
   ['variability of 40, 50, 60: SD 8.165, mean 50', variability([40, 50, 60]), 163.3, 0.1],
@@ -214,5 +227,52 @@ export const TESTS: SelfTest[] = [
   ['grouping: the middle of five fibers of one type is enclosed', enclosed(['1', '1', '1', '1', '1'], [[1, 2, 3, 4], [0], [0], [0], [0]]), 0.2, 1e-9],
   ['COX 3% at 40 is major, at 70 it is not', (mito(40, 0, 3).level === 'major' ? 1 : 0) + (mito(70, 0, 3).level === 'none' ? 1 : 0), 2, 0],
   ['healthy lactate peak is 4.4 above rest', forearm('healthy', 2).lactate - 1, 4.4, 1e-9],
+  ['a 3-year-old has vamorolone only, a walking 6-year-old all three', dmdAt(3, true, true).open.length + dmdAt(6, true, true).open.length * 10, 31, 0],
+  ['groups without dead fibers read as nerve', readBuild({ size: 60, cv: 13, angular: 0, group: 4, nec: 0, scar: 0 }).side === 'nerve' ? 1 : 0, 1, 0],
   ['MxA at 50% prevalence: 0.71 / 0.73', predictive(0.71, 0.98, 0.5).ppv, 0.9726, 0.001],
 ];
+
+/* ───────────── recipes: one per disease, shared by the tools ───────────── */
+const AD: [number, number, number] = [58, 62, 56];
+const OFF: Record<string, number> = { dystrophin: 0, sarcoglycan: 0.25, adg: 0.45, utrophin: 0.75 };
+export const RX = {
+  normal: { size: AD },
+  newborn: { span: 190, size: [12, 12, 11.5], gap: 1, round: 0.5, peri: 7, cv: 0.14 },
+  toddler: { span: 300, size: [22, 22, 21], gap: 1.1, round: 0.3, peri: 9 },
+  early: { size: AD, angular: 0.13, core: { kind: 'target', share: 0.3 } },
+  late: { size: AD, group: 4.4, groupSmall: { n: 4, r: 74, k: 0.36 }, clump: 0.1, internal: 0.04 },
+  grouped: { size: AD, group: 4.4, one: 0.45 },
+  steroid: { size: [58, 36, 30], x: 0.6 },
+  sma: { span: 300, size: [30, 15, 14], one: 0.5, group: 4.5, groupSmall: { n: 5, r: 52, k: 0.42 }, round: 0.45, hyper: 0.12, gap: 1.3, fat: 0.02 },
+  ice: { size: AD, ice: 0.75 },
+  tendon: { size: AD, internal: 0.45, split: 0.06, fibrosis: 0.35, cv: 0.24 },
+  dmd: { span: 400, size: [36, 36, 34], cv: 0.34, round: 0.9, gap: 3, nec: 0.05, regen: 0.09, opaque: 0.07, internal: 0.1, fibrosis: 0.9, fat: 0.07, endo: 0.25, hyper: 0.08, mhcPatch: 0.25, mem: OFF, revertant: 0.01 },
+  bmd: { size: [56, 58, 54], cv: 0.32, round: 0.55, gap: 2, nec: 0.02, regen: 0.04, internal: 0.2, split: 0.08, fibrosis: 0.45, fat: 0.04, hyper: 0.12, mem: { dystrophin: 'patchy', sarcoglycan: 0.7, adg: 0.75, utrophin: 0.35 } },
+  carrier: { size: AD, cv: 0.2, internal: 0.06, nec: 0.01, mem: { dystrophin: 'mosaic', utrophin: 'mosaic', sarcoglycan: 'mosaic' } },
+  sgca: { span: 480, size: [46, 48, 45], cv: 0.32, round: 0.65, gap: 2.2, nec: 0.03, regen: 0.06, internal: 0.14, fibrosis: 0.6, fat: 0.05, mem: { sarcoglycan: 0, dystrophin: 0.7 } },
+  fkrp: { size: [54, 56, 52], cv: 0.3, round: 0.5, gap: 2, nec: 0.02, regen: 0.05, internal: 0.15, fibrosis: 0.4, fat: 0.04, mem: { adg: 0.12 } },
+  dysf: { size: [54, 56, 52], cv: 0.3, round: 0.5, gap: 2, nec: 0.04, regen: 0.05, internal: 0.12, fibrosis: 0.35, fat: 0.04, endo: 0.35, mhcPatch: 0.3, macPatch: 0.2, mem: { dysferlin: 0 } },
+  lama2: { span: 260, size: [20, 20, 19], cv: 0.34, round: 0.9, gap: 2.6, nec: 0.03, regen: 0.06, fibrosis: 1, fat: 0.12, mem: { merosin: 0 } },
+  col6: { span: 400, size: [32, 33, 31], cv: 0.34, round: 0.7, gap: 2.6, regen: 0.02, fibrosis: 0.8, fat: 0.08, internal: 0.08, mem: { collagen6: 0.12 } },
+  fshd: { size: [56, 60, 55], cv: 0.3, round: 0.3, angular: 0.05, lob: 0.25, moth: 0.15, internal: 0.1, nec: 0.01, endo: 0.3, perivasc: 0.5, mhcPatch: 0.2, fibrosis: 0.15 },
+  dm1: { size: [40, 64, 62], cv: 0.24, internal: 0.6, ring: 0.12, clump: 0.6, angular: 0.06, fibrosis: 0.1, round: 0.3 },
+  cores: { span: 420, size: [40, 38, 36], one: 0.93, cv: 0.2, core: { kind: 'core', share: 0.85 }, internal: 0.08, round: 0.25 },
+  minis: { span: 420, size: [34, 40, 38], one: 0.75, cv: 0.24, core: { kind: 'mini', share: 0.75 }, internal: 0.05, round: 0.3 },
+  rods: { span: 360, size: [22, 40, 38], one: 0.72, cv: 0.24, rods: 0.7, round: 0.4 },
+  mtm: { span: 200, size: [13, 14, 13], one: 0.6, cv: 0.2, central: 0.5, round: 0.85, gap: 1.4 },
+  dnm2: { span: 420, size: [30, 44, 42], one: 0.72, cv: 0.24, radial: 0.55, central: 0.3, centralBig: true, round: 0.3 },
+  cftd: { span: 300, size: [15, 29, 28], one: 0.6, cv: 0.14, round: 0.35 },
+  dm: { span: 640, size: [56, 58, 52], cv: 0.13, edgeZone: { depth: 62, k: 0.42, regen: 0.14, mhc: 1, mxa: 1, mac: 0.25, punch: 0.06, cox0: 0.3 }, perivasc: 1, peri2: 0.3, capMac: 0.6, capLoss: 0.6, peri: 20 },
+  jdm: { span: 380, size: [33, 34, 31], cv: 0.14, edgeZone: { depth: 40, k: 0.42, regen: 0.12, mhc: 1, mxa: 1, cox0: 0.2 }, perivasc: 0.9, peri2: 0.25, capMac: 0.7, capLoss: 0.7, peri: 13 },
+  asys: { span: 640, size: [56, 58, 52], edgeZone: { depth: 46, k: 0.72, nec: 0.42, regen: 0.34, mhc: 1, mhc2: 0.95, mac: 0.85 }, peri2: 0.9, frag: true, alkPeri: true, perivasc: 0.5, peri: 30 },
+  imnm: { size: AD, cv: 0.22, nec: 0.09, regen: 0.11, mhcPatch: 0.3, mhc: 0.12, macPatch: 0.4, p62: 'fine', round: 0.35 },
+  ibm: { size: [56, 54, 48], cv: 0.32, angular: 0.07, hyper: 0.08, endo: 1, invaded: 0.75, vac: { kind: 'rim', share: 0.09 }, mhc: 0.9, mhc2: 0.75, p62: 'coarse', rag: 0.012, cox0: 0.06, internal: 0.08, fibrosis: 0.25 },
+  mito: { size: AD, rag: 0.06, cox0: 0.14, cv: 0.18 },
+  mcardle: { size: AD, vac: { kind: 'glyco', share: 0.45 }, noPhos: true, nec: 0.01 },
+  pompe: { span: 400, size: [34, 35, 33], vac: { kind: 'pompe', share: 0.75 }, round: 0.4, cv: 0.2 },
+  lipid: { size: AD, vac: { kind: 'lipid', share: 0.95, type: '1' } },
+  critical: { size: [50, 40, 36], cv: 0.24, myo0: 0.55, angular: 0.05, regen: 0.03 },
+  rimmed: { size: [56, 56, 50], cv: 0.28, angular: 0.06, vac: { kind: 'rim', share: 0.16 }, internal: 0.08, fibrosis: 0.1, p62: 'coarse' },
+  rhabdo: { size: AD, nec: 0.16, regen: 0.05, cv: 0.16 },
+} satisfies Record<string, Recipe>;
+export type RxKey = keyof typeof RX;

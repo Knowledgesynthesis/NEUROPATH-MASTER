@@ -95,7 +95,7 @@ export function nameAt(n: Nerve, x: number, y: number): NHit | undefined {
 }
 /** Where to look: one pin per kind of finding, at most seven. */
 export function pinsOf(n: Nerve): NHit[] {
-  const out: NHit[] = []; const at = (o?: { x: number; y: number }) => { if (!o || out.length >= 7) return; const h = nameAt(n, o.x, o.y); if (h && !out.some((p) => p.label === h.label)) out.push(h); }; const mid = <T extends { x: number; y: number }>(l: T[]) => [...l].sort((a, b) => Math.hypot(a.x - 180, a.y - 135) - Math.hypot(b.x - 180, b.y - 135))[0]; const k = (v: Fib['k']) => mid(n.fibs.filter((o) => o.k === v && o.r > (v === 'sprout' ? 0 : 2.4)));
+  const out: NHit[] = []; const at = (o?: { x: number; y: number }) => { if (!o || out.length >= 7) return; const h = nameAt(n, o.x, o.y); if (h && !out.some((p) => p.label === h.label)) out.push(h); }; const far = (o: { x: number; y: number }) => (out.some((p) => Math.hypot(p.x - o.x, p.y - o.y) < 34) ? 400 : 0); const mid = <T extends { x: number; y: number }>(l: T[]) => [...l].sort((a, b) => far(a) + Math.hypot(a.x - 180, a.y - 135) - far(b) - Math.hypot(b.x - 180, b.y - 135))[0]; const k = (v: Fib['k']) => mid(n.fibs.filter((o) => o.k === v && o.r > (v === 'sprout' ? 0 : 2.4)));
   if (n.art[0].state) at(n.art[0]); at([...n.fibs].sort((a, b) => b.rings - a.rings).find((o) => o.rings > 1)); for (const v of ['tom', 'giant', 'debris', 'sprout', 'thin', 'bare'] as const) at(k(v)); at(mid(n.amy)); at(mid(n.foam)); if ((n.recipe.wallCap ?? 0) > 0.1) at(mid(n.caps)); at(mid(n.cells)); at(mid(n.fibs.filter((o) => o.k === 'ok' && o.r > 4 && !o.rings))); at(mid(n.caps)); const fa = n.fas[0]; at({ x: fa.x - fa.rx * 1.02 * rim(fa, Math.PI), y: fa.y }); return out;
 }
 

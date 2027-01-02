@@ -49,7 +49,7 @@ export const TERR: Record<Terr, { l: string; hue: number; what: string; sign: st
 
 /* ───────────── iron clock ───────────── */
 export interface Sign { id: string; l: string; from: number; to: number; seen?: string; iron: boolean }
-/** first and last day seen in 275 human cortical hemorrhages */
+/** first and last day seen in 275 human cortical contusions (bleeding bruises of the cortex) */
 export const BLEED_SIGNS: Sign[] = [
   { id: 'rbc', l: 'Intact red cells', from: 0, to: 90, iron: false, seen: 'months in a large clot; end not fixed' },
   { id: 'mac', l: 'Macrophages', from: 0.48, to: 21170, seen: '194 of 210', iron: false },

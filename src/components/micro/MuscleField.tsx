@@ -42,11 +42,11 @@ const LOOK: Partial<Record<MStain, Look>> = {
   pas: { bg: '#fdf8fb', endo: '#f8e7f0', septum: '#f0cfe0', line: '#dfa5c5', nuc: '#6d74b0', fiber: (f, h) => (f.st.nec ? '#f4e4ec' : mix(T(f, '#efc6da', '#dd96bb', '#e2a3c4'), '#ffffff', h * 0.15)), grain: (f) => (f.st.nec ? null : ['#b83a83', 0.28]), lumen: '#fefbfd', wall: '#d78db4', red: '#e7b1b0', fat: '#fffdfe' },
   phos: { bg: '#f9f7fb', endo: '#f4f0f8', septum: '#ece6f2', line: '#d8cde4', nuc: null, fiber: (f, h) => mix(T(f, '#b79acb', '#6f4391', '#5d3180'), '#ffffff', h * 0.08), lumen: '#fbfafd', wall: '#7a5a98', red: '#e3d9ec', fat: '#fefdff' },
   oro: { bg: '#fbf9f9', endo: '#f8f4f4', septum: '#f2ebeb', line: '#dfd3d3', nuc: '#8f9bc4', fiber: (f, h) => mix(f.st.nec ? '#f3eeee' : '#efe3e2', '#ffffff', h * 0.3), grain: (f) => (f.st.nec ? null : ['#dc4a22', f.type === '1' ? 0.5 : 0.2]), lumen: '#fdfcfc', wall: '#e5d6d5', red: '#e6cfcd', fat: '#e4552d' },
-  acidphos: { bg: '#faf9f2', endo: '#f5f3e6', septum: '#efecd9', line: '#dcd7ba', nuc: '#7fa08c', fiber: (f, h) => mix('#e9e4c9', '#f5f2e2', h), lumen: '#fcfcf7', wall: '#ddd8bd', red: '#e5dcc0', fat: '#fefefb' },
+  acidphos: { bg: '#faf9f2', endo: '#f5f3e6', septum: '#efecd9', line: '#dcd7ba', nuc: '#7fa08c', fiber: (_f, h) => mix('#e9e4c9', '#f5f2e2', h), lumen: '#fcfcf7', wall: '#ddd8bd', red: '#e5dcc0', fat: '#fefefb' },
   alkphos: { bg: '#faf7f2', endo: '#f6f1e9', septum: '#f0e8db', line: '#ddd0bc', nuc: null, fiber: (f, h) => (f.st.regen ? '#4b2a20' : mix('#efe7da', '#f8f3ea', h)), lumen: '#fcfaf6', wall: '#8a6550', red: '#e9ddcb', fat: '#fffefb' },
 };
 const DAB = '#7b4416';
-const IHC: Look = { bg: '#fbfaf8', endo: '#f6f6f5', septum: '#eceef3', line: '#d8dde7', nuc: '#8799c0', fiber: (f, h) => mix('#e6eaf2', '#f1f3f8', h), lumen: '#fdfcfb', wall: '#dde2ec', red: '#e3d3c8', fat: '#fefefe' };
+const IHC: Look = { bg: '#fbfaf8', endo: '#f6f6f5', septum: '#eceef3', line: '#d8dde7', nuc: '#8799c0', fiber: (_f, h) => mix('#e6eaf2', '#f1f3f8', h), lumen: '#fdfcfb', wall: '#dde2ec', red: '#e3d3c8', fat: '#fefefe' };
 const GLOW: Look = { bg: '#060a0c', endo: '#060a0c', septum: '#0a1114', line: '#10201f', nuc: null, fiber: () => '#0a1112', lumen: '#060a0c', wall: '#0f1a1b', red: '#0c1415', fat: '#070b0d' };
 /** how bright the membrane glows for this fiber, 0 to 1 */
 function glow(f: Fiber, s: MStain, rec: Recipe): number { const v = rec.mem?.[s]; if (f.st.nec && s !== 'collagen6') return 0.08; if (f.st.regen && (s === 'spectrin' || s === 'dystrophin')) return typeof v === 'number' ? Math.min(v, 0.45) : 0.45; if (s === 'dystrophin') { if (f.st.dys === 2) return 1; if (v === 'mosaic') return f.st.dys; } if (v === 'mosaic') return s === 'utrophin' ? 1 - f.st.dys : Math.max(f.st.dys, 0.2); if (v === 'patchy') return 0.6; if (v === undefined) return s === 'utrophin' ? (f.st.regen ? 0.5 : 0) : 1; return v; }
@@ -66,7 +66,7 @@ function layers(m: Muscle, s: MStain): { under: P[]; fibers: { f: Fiber; d: stri
     const st: State = f.st; const h = ((f.id * 7919) % 97) / 97; const d = shape(f, st.fat ? 0.9 : st.round ?? 0.15, !!st.ang); const r = f.d / 2; const inside = (q: number): Pt => { const a = R() * Math.PI * 2; const v = f.poly[Math.floor(R() * f.poly.length)], w = f.poly[Math.floor(R() * f.poly.length)]; const e = at(v, w, R()); const z = at([f.x, f.y], e, Math.sqrt(R()) * q); return a < 9 ? z : z; };
     if (fib && !f.cut && g === 'tissue') put(shape(f, st.round ?? 0.15, !!st.ang, 1 + 5 * u / Math.max(6, r)), { stroke: L.line, w: 0.8 * u, o: 0.6 }, under);
     if (st.fat) return { f, d, fill: L.fat, stroke: g === 'glow' ? '#12211f' : s === 'oro' ? '#b53c1b' : L.line, sw: 0.9 * u, so: 0.9 };
-    let fill = L.fiber(f, h), stroke: string | undefined, sw = 1 * u, so = 1, dash: string | undefined;
+    let fill = L.fiber(f, h), stroke: string | undefined, sw = 1 * u, dash: string | undefined; const so = 1;
     const oxid = s === 'nadh' || s === 'sdh' || s === 'cox' || s === 'cox-sdh'; const pale = s === 'nadh' ? '#eef1f8' : s === 'sdh' ? '#eff1f9' : '#f6efe3'; const dark = s === 'nadh' || s === 'sdh' ? '#1f3478' : s === 'cox' ? '#5a2f0c' : st.cox0 ? '#15297e' : '#4f2a0e';
     if (s === 'phos') { if (rec.noPhos && !st.regen) fill = mix('#f0eaf5', '#f8f5fb', h); if (st.nec) fill = '#f0eaf5'; }
     // texture

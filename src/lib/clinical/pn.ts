@@ -168,6 +168,39 @@ export function rankNerve(q: { pace: Pace; shape: Shape; emg: Emg; flags: Flag[]
   return DXS.map((id) => ({ id, score: s[id] })).sort((a, b) => b.score - a.score || DXS.indexOf(a.id) - DXS.indexOf(b.id));
 }
 
+/* onion maker: a teaching clock. One round of stripping and repair lasts ROUND months. */
+export const ROUND = 6;
+/** Axon survival per round is set so that 12 rounds leave 3,269 of 7,000 fibers, the mean density in 24 biopsies of CMT1A (Wu 2017). */
+export const KEEP = Math.pow(3269 / NORMAL, 1 / 12);
+/** State of one large fiber after t months; calm = month in which the disease is stopped, or null. */
+export function onion(t: number, calm: number | null = null) {
+  const time = Math.max(0, Number.isFinite(t) ? t : 0); const end = calm === null ? time : Math.min(time, Math.ceil(Math.max(0, calm) / ROUND) * ROUND); const rounds = Math.floor(end / ROUND + 1e-9); const p = end / ROUND - rounds; const resting = calm !== null && time >= end && p < 1e-6;
+  const phase: 'whole' | 'strip' | 'bare' | 'wrap' | 'rest' = resting || p < 1e-6 ? (rounds ? 'rest' : 'whole') : p < 0.3 ? 'strip' : p < 0.5 ? 'bare' : 'wrap';
+  const full = rounds ? 0.78 : 0.6, next = 0.78; const g = phase === 'strip' ? full + (1 - full) * (p / 0.3) : phase === 'bare' ? 1 : phase === 'wrap' ? 1 - (1 - next) * ((p - 0.5) / 0.5) : full;
+  const layers = Math.min(9, rounds ? 1 + Math.floor(rounds * 0.7) : 0) + (phase === 'wrap' && rounds < 12 ? 1 : 0); const axon = 6; const fiber = axon / g; const ms = g > 0.97 ? 0 : speed(fiber, g);
+  return { rounds, phase, g, layers, fiber, axon, ms, left: 100 * Math.pow(KEEP, rounds + (phase === 'whole' || phase === 'rest' ? 0 : p)) };
+}
+
+/* name the cause: a recipe per disease, varied a little by the seed */
+export type Cause = 'normal' | 'baby' | 'axon' | 'regen' | 'cmt1a' | 'cidp' | 'hnpp' | 'vasc' | 'amyloid' | 'leprosy' | 'gan' | 'mld' | 'diab';
+export const CAUSES: Record<Cause, { recipe: Recipe; near: Cause[] }> = {
+  normal: { recipe: {}, near: ['regen', 'baby', 'diab', 'cidp'] }, baby: { recipe: { baby: true, density: 22000 }, near: ['normal', 'regen', 'mld', 'cmt1a'] },
+  axon: { recipe: { loss: 0.45, active: 0.75 }, near: ['vasc', 'regen', 'hnpp', 'amyloid'] }, regen: { recipe: { loss: 0.6, sprout: 0.8 }, near: ['cmt1a', 'diab', 'axon', 'cidp'] },
+  cmt1a: { recipe: { loss: 0.52, bulb: 0.85, layers: 6, thin: 0.5, sprout: 0.1 }, near: ['cidp', 'regen', 'hnpp', 'gan'] }, cidp: { recipe: { loss: 0.2, spread: 'fascicle', fascicles: 3, thin: 0.6, bare: 0.18, bulb: 0.28, layers: 3, cuff: 0.35, edema: 0.35 }, near: ['cmt1a', 'vasc', 'amyloid', 'hnpp'] },
+  hnpp: { recipe: { loss: 0.12, tom: 0.34, thin: 0.22 }, near: ['cmt1a', 'cidp', 'axon', 'gan'] }, vasc: { recipe: { loss: 0.5, spread: 'fascicle', fascicles: 3, active: 0.55, art: 2 }, near: ['cidp', 'amyloid', 'leprosy', 'axon'] },
+  amyloid: { recipe: { loss: 0.6, bias: -0.5, amyloid: 0.8, art: 4, tender: 0.8 }, near: ['cidp', 'diab', 'vasc', 'leprosy'] }, leprosy: { recipe: { loss: 0.8, foam: 0.85, cuff: 0.5 }, near: ['mld', 'vasc', 'amyloid', 'cidp'] },
+  gan: { recipe: { loss: 0.35, giant: 0.34, thin: 0.15 }, near: ['cmt1a', 'hnpp', 'mld', 'cidp'] }, mld: { recipe: { loss: 0.3, thin: 0.6, granules: 0.8, foam: 0.2 }, near: ['leprosy', 'cidp', 'cmt1a', 'gan'] },
+  diab: { recipe: { loss: 0.5, wallCap: 1, sprout: 0.35, tender: 0.7 }, near: ['regen', 'amyloid', 'axon', 'normal'] },
+};
+const ORDER = Object.keys(CAUSES) as Cause[];
+/** Case number n: every 13 cases show each cause once, in a new order. */
+export function causeCase(n: number): { id: Cause; recipe: Recipe; options: Cause[] } {
+  const k = Math.max(0, Math.floor(n)); const lap = Math.floor(k / ORDER.length); const deck = [...ORDER].sort((a, b) => hash(ORDER.indexOf(a) + 1, lap, 5) - hash(ORDER.indexOf(b) + 1, lap, 5)); const id = deck[k % deck.length]; const { recipe, near } = CAUSES[id];
+  const r: Recipe = { ...recipe }; if (r.loss) r.loss = clamp(r.loss + (hash(k + 1, 2) - 0.5) * 0.14, 0.05, 0.85); const drop = Math.floor(hash(k + 1, 3) * 4); const options = [id, ...near.filter((_, i) => i !== drop)].sort((a, b) => hash(ORDER.indexOf(a) + 1, k, 9) - hash(ORDER.indexOf(b) + 1, k, 9)); return { id, recipe: r, options };
+}
+/** A person for the skin count: age, sex, and a density drawn round or below the median. */
+export function skinCase(seed: number) { const sex: Sex = hash(seed, 1) < 0.5 ? 'f' : 'm'; const age = 21 + Math.floor(hash(seed, 2) * 66); const nn = ienf(age, sex); const sick = hash(seed, 3) < 0.55; const density = sick ? nn.low * (0.2 + 0.6 * hash(seed, 4)) : nn.low + (nn.mid - nn.low) * (0.35 + 0.8 * hash(seed, 4)); return { sex, age, density, norm: nn }; }
+
 const base = nerve({}, 1), half = nerve({ loss: 0.5 }, 1);
 export const TESTS: SelfTest[] = [
   ['pn: g-ratio 6 in 10', gRatio(6, 10), 0.6, 0.001],
@@ -190,4 +223,9 @@ export const TESTS: SelfTest[] = [
   ['pn: painful multifocal axonal is vasculitis', rankNerve({ pace: 'months', shape: 'multi', emg: 'axonal', flags: ['pain'], child: false })[0].id === 'vasc' ? 1 : 0, 1, 0],
   ['pn: slow nerves from childhood are CMT', rankNerve({ pace: 'years', shape: 'length', emg: 'myelin', flags: ['family'], child: true })[0].id === 'cmt' ? 1 : 0, 1, 0],
   ['pn: days and proximal is GBS', rankNerve({ pace: 'days', shape: 'proximal', emg: 'myelin', flags: [], child: false })[0].id === 'gbs' ? 1 : 0, 1, 0],
+  ['pn: 12 rounds leave 3,269 of 7,000', onion(72).left, 46.7, 0.01],
+  ['pn: bare axon has g of 1', onion(0.4 * ROUND).g, 1, 0],
+  ['pn: a calmed disease ends its round and rests', onion(40, 14).rounds, 3, 0],
+  ['pn: 13 cases show 13 causes', new Set(Array.from({ length: 13 }, (_, i) => causeCase(i).id)).size, 13, 0],
+  ['pn: the right answer is among 4 options', Array.from({ length: 40 }, (_, i) => causeCase(i)).filter((c) => c.options.length === 4 && c.options.includes(c.id)).length, 40, 0],
 ];
