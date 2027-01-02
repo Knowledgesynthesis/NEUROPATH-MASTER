@@ -1,5 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
-import { useId, useMemo, useState, type ReactNode } from 'react';
+import { type ReactNode, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { describe, grow, type Fiber, type Muscle, type Pt, type Recipe, type State } from '@/lib/clinical/mu';
 import { mix, rng } from '@/lib/skin';
 import { clamp, cn } from '@/lib/utils';
@@ -117,9 +117,10 @@ export interface MView { x: number; y: number; w: number }
 export function MuscleField({ rec, seed = 1, stain = 'he', onPick, marks, hue = 150, view, title, className }: { rec: Recipe; seed?: number; stain?: MStain; onPick?: (f: Fiber) => void; marks?: number[]; hue?: number; view?: MView; title: string; className?: string }) {
   const key = JSON.stringify(rec); const m = useMemo(() => grow(JSON.parse(key) as Recipe, seed), [key, seed]); const L = useMemo(() => layers(m, stain), [m, stain]); const clipId = useId();
   const w = clamp(view?.w ?? m.w, 40, m.w), h = w * 0.75; const x = clamp(view?.x ?? 0, 0, m.w - w), y = clamp(view?.y ?? 0, 0, m.h - h); const k = w / 360; const bar = BARS.find((b) => b < w * 0.3) ?? 10; const glowing = MSTAINS[stain].g === 'glow';
+  const box = useRef<SVGSVGElement>(null); const [small, setSmall] = useState(false); useLayoutEffect(() => { const e = box.current; if (e && e.clientWidth > 0) setSmall(e.clientWidth < 200); }, []);
   const pa = (p: P, i: number) => <path key={i} d={p.d} fill={p.fill ?? 'none'} stroke={p.stroke} strokeWidth={p.w === undefined ? undefined : +p.w.toFixed(2)} opacity={p.o === undefined || p.o >= 1 ? undefined : +p.o.toFixed(2)} strokeLinecap={p.cap ? 'round' : undefined} strokeLinejoin="round" pointerEvents="none" />;
   return (
-    <svg viewBox={`${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`} role="img" aria-label={title} className={cn('block h-auto w-full select-none rounded-lg border bg-white', onPick && 'cursor-crosshair', className)}>
+    <svg ref={box} viewBox={`${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`} role="img" aria-label={title} className={cn('block h-auto w-full select-none rounded-lg border bg-white', onPick && 'cursor-crosshair', className)}>
       <title>{title}</title>
       <defs><clipPath id={clipId}><rect x={x} y={y} width={w} height={h} /></clipPath></defs>
       <g clipPath={`url(#${clipId})`}>
@@ -127,7 +128,7 @@ export function MuscleField({ rec, seed = 1, stain = 'he', onPick, marks, hue = 
         {L.fibers.map((v) => <path key={v.f.id} d={v.d} fill={v.fill} stroke={v.stroke} strokeWidth={v.stroke ? +(v.sw ?? 1).toFixed(2) : undefined} strokeOpacity={v.so} strokeDasharray={v.dash} onClick={onPick ? () => onPick(v.f) : undefined} />)}
         {L.over.map(pa)}
         {m.fibers.filter((f) => marks?.includes(f.id)).map((f) => <circle key={`k${f.id}`} cx={f1(f.x)} cy={f1(f.y)} r={f1(Math.max(f.d * 0.68, 7 * k))} fill="none" stroke={glowing ? '#ffd84d' : `hsl(${hue} 90% 30%)`} strokeWidth={2.2 * k} strokeDasharray={`${5 * k} ${3 * k}`} pointerEvents="none" />)}
-        <g pointerEvents="none"><rect x={x + w - (bar + 10 * k)} y={y + h - 19 * k} width={bar + 6 * k} height={16 * k} rx={3 * k} fill={glowing ? '#000000' : '#ffffff'} opacity={0.78} /><rect x={x + w - (bar + 7 * k)} y={y + h - 7 * k} width={bar} height={1.8 * k} fill={glowing ? '#ffffff' : '#111111'} /><text x={x + w - (bar / 2 + 7 * k)} y={y + h - 9 * k} fontSize={9.5 * k} textAnchor="middle" fill={glowing ? '#ffffff' : '#111111'}>{`${bar} µm`}</text></g>
+        {!small && <g pointerEvents="none"><rect x={x + w - (bar + 10 * k)} y={y + h - 19 * k} width={bar + 6 * k} height={16 * k} rx={3 * k} fill={glowing ? '#000000' : '#ffffff'} opacity={0.78} /><rect x={x + w - (bar + 7 * k)} y={y + h - 7 * k} width={bar} height={1.8 * k} fill={glowing ? '#ffffff' : '#111111'} /><text x={x + w - (bar / 2 + 7 * k)} y={y + h - 9 * k} fontSize={9.5 * k} textAnchor="middle" fill={glowing ? '#ffffff' : '#111111'}>{`${bar} µm`}</text></g>}
       </g>
     </svg>
   );

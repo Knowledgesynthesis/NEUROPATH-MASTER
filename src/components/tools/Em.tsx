@@ -318,7 +318,7 @@ function PinealLadder() {
         <Scope tissue={`em-pin-${v.toFixed(1)}`} make={make} stains={['he', 'nf', 'syn', 'ki67']} stain={st} onStain={setSt} title={name} />
         <div className="min-w-0 space-y-3">
           <Slider label="Aggressiveness" value={v} min={0} max={3} step={0.2} onChange={(x) => setV(Math.round(x * 10) / 10)} />
-          <div className="grid grid-cols-3 gap-2"><Stat label="Mitoses per 10 fields" value={d.mit} /><Stat label="Ki-67" value={`${d.ki}%`} /><Stat label="Cells with neurofilament" value={`${d.nf}%`} /></div>
+          <div className="grid grid-cols-3 gap-2"><Stat label="Mitoses per 10 fields" value={d.mit} /><Stat label="Ki-67" value={`${d.ki}%`} /><Stat label="Cells with NF" value={`${d.nf}%`} /></div>
           <svg viewBox="0 0 360 168" className="h-auto w-full" role="img" aria-label={`Grading map: ${name}`}><title>{`Grading map: ${name}`}</title>
             <rect x={62} y={24} width={X(6) - 62} height={56} fill={hsl(90, 55, 50, 0.35)} /><rect x={X(6)} y={24} width={X(12) - X(6)} height={56} fill={hsl(25, 75, 52, 0.4)} /><rect x={62} y={84} width={X(12) - 62} height={56} fill={hsl(25, 75, 52, 0.4)} />
             <text x={70} y={40} fontSize={11} fontWeight={700} fill="currentColor">lower grade (2)</text><text x={X(6) + 8} y={40} fontSize={11} fontWeight={700} fill="currentColor">higher grade (3)</text><text x={70} y={100} fontSize={11} fontWeight={700} fill="currentColor">higher grade (3)</text>

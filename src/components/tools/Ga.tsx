@@ -393,7 +393,7 @@ function AfterClock() {
       <div className="grid gap-4 md:grid-cols-[3fr_2fr]">
         <div className="min-w-0">
           <Trend series={[{ name: 'contrast area', pts, hue: 340, dots: true }]} x={[0, 24]} y={[0, 400]} xTicks={[0, 3, 6, 9, 12, 15, 18, 21, 24]} yTicks={[0, 100, 200, 300, 400]} xLabel="months after radiotherapy" yLabel="contrast area, % of the first scan" title="Contrast area over time" band={{ lo: 75, hi: 125, label: 'stable: 25% down to 25% up' }} marks={[{ t: 3, label: '12 weeks', hue: 45 }]} now={till} />
-          <div className="mt-2 grid grid-cols-3 gap-2"><Stat label="Month" value={till} /><Stat label="Area now" value={`${last}%`} /><Stat label="MGMT" value={c.mgmt ? 'methylated' : 'unmeth.'} /></div>
+          <div className="mt-2 grid grid-cols-3 gap-2"><Stat label="Month" value={till} /><Stat label="Area now" value={`${last}%`} /><Stat label="MGMT methylated" value={c.mgmt ? 'yes' : 'no'} /></div>
           {open && <Slider label="Look back or ahead" value={full} min={1} max={24} unit=" months" onChange={setFull} />}
         </div>
         <div className="min-w-0 space-y-3">
