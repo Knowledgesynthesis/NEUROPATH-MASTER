@@ -96,7 +96,7 @@ function BuildClock() {
         <div className="min-w-0 space-y-3">
           <svg viewBox="0 0 360 224" className="h-auto w-full" role="img" aria-label={`The brain at ${w} gestational weeks`}><title>{`The brain at ${w} gestational weeks`}</title>{w < 7 ? <TubePic w={w} /> : <GrowPic w={w} />}</svg>
           <svg viewBox="0 0 360 126" className="h-auto w-full" role="img" aria-label="Five steps of brain building by week"><title>Five steps of brain building by week</title>
-            {STEPS.map((s, i) => <g key={s.id} opacity={on.includes(s.id) ? 1 : 0.35}><Txt x={86} y={15 + i * 19} a="end" b={on.includes(s.id)}>{s.l}</Txt><rect x={X(Math.max(4, s.from))} y={5 + i * 19} width={Math.max(5, X(s.to) - X(Math.max(4, s.from)))} height={13} rx={4} fill={hsl(s.hue)} /></g>)}
+            {STEPS.map((s, i) => <g key={s.id} opacity={on.includes(s.id) ? 1 : 0.7}><Txt x={92} y={15 + i * 19} a="end" b={on.includes(s.id)} s={10}>{s.l}</Txt><rect opacity={on.includes(s.id) ? 1 : 0.5} x={X(Math.max(4, s.from))} y={5 + i * 19} width={Math.max(5, X(s.to) - X(Math.max(4, s.from)))} height={13} rx={4} fill={hsl(s.hue)} /></g>)}
             <path d={`M${X(w).toFixed(1)} 2V102`} stroke="currentColor" strokeWidth={2} />{[4, 10, 20, 30, 40].map((v) => <Txt key={v} x={X(v)} y={116}>{String(v)}</Txt>)}<Txt x={86} y={116} a="end">week</Txt>
           </svg>
           <Slider label="Gestational week" value={w} min={4} max={40} step={0.1} onChange={go} hint={w < 7 ? `Day ${Math.round(dayOfGa(w))} after fertilization` : `${Math.round(w - 2)} weeks after fertilization`} />
@@ -136,7 +136,7 @@ function MigrationLab() {
             {Array.from({ length: 12 }, (_, i) => <path key={i} d={`M${30 + i * 26} 228V48`} stroke={hsl(150, 35, 42)} strokeWidth={1.2} opacity={0.6} />)}
             {Array.from({ length: 12 }, (_, i) => (i * 5) % 12 >= gaps ? <path key={i} d={`M${16 + i * 27.6} 46h26`} stroke={hsl(28, 75, 42)} strokeWidth={4} /> : null)}
             {cells.map((q, i) => { const e = end(q); const p = clamp((c.t - q.born * 0.55) / 0.42, 0, 1); const y = 222 + (e.y - 222) * (e.k === 'wall' ? Math.min(1, p * 2) : p); return <ellipse key={i} cx={q.x} cy={y} rx={4.2} ry={e.k === 'wall' || p >= 1 ? 4.2 : 6.5} fill={hsl(p >= 1 ? HUE[e.k] : 262, 65, 46)} stroke="hsl(0 0% 100%)" strokeWidth={0.7} />; })}
-            <g style={{ color: 'hsl(20 20% 18%)' }}><Txt x={342} y={104} a="end">cortex</Txt><Txt x={342} y={202} a="end">white matter</Txt><Txt x={342} y={242} a="end">ventricle</Txt></g><Txt x={342} y={20} a="end">meninges</Txt>
+            <g style={{ color: 'hsl(20 30% 10%)' }}><Txt x={342} y={104} a="end">cortex</Txt><Txt x={342} y={202} a="end">white matter</Txt><Txt x={342} y={242} a="end">ventricle</Txt></g><Txt x={342} y={20} a="end">meninges</Txt>
           </svg>
           <div className="flex flex-wrap gap-2"><PlayBtn on={c.running && !done} set={() => { if (done) { c.setT(0); c.setRunning(true); } else c.setRunning(!c.running); }} label={done ? 'Again' : 'Play'} /><Button variant="outline" onClick={() => { c.setRunning(false); c.setT(1); }}>Skip to the end</Button></div>
           <div className="flex h-5 overflow-hidden rounded-md" role="img" aria-label={`Wall ${Math.round(t.wall)}, deep ${Math.round(t.deep)}, cortex ${Math.round(t.cortex)}, outside ${Math.round(t.out)} of 100`}>{([['wall', t.wall], ['deep', t.deep], ['in', t.cortex], ['out', t.out]] as [string, number][]).map(([k, n]) => <div key={k} style={{ width: `${n}%`, background: hsl(HUE[k], 65, 48) }} />)}</div>

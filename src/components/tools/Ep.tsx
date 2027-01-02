@@ -117,7 +117,7 @@ function AgeChart({ age, site, on, onPick }: { age: number; site: Site; on: Grou
       {[0, 2, 8, 18, 30, 50, 75].map((t) => <g key={t}><line x1={AX(t)} x2={AX(t)} y1={8} y2={232} stroke="currentColor" strokeOpacity={0.14} /><text x={AX(t)} y={245} fontSize={10} textAnchor="middle" fill="currentColor">{t}</text></g>)}
       <text x={236} y={258} fontSize={10.5} textAnchor="middle" fill="currentColor">age in years (stretched at the young end)</text>
       {GROUPS.map((g, i) => { const y = 20 + i * 24; const h = SITES.find((s) => s.v === g.site)?.hue ?? 0; const ok = fit.includes(g.id); const sel = g.id === on; return (
-        <g key={g.id} {...press(() => onPick(g.id))} aria-label={`${g.l}, median age ${g.med}`} aria-pressed={sel} className="cursor-pointer" opacity={ok || sel ? 1 : 0.35}>
+        <g key={g.id} {...press(() => onPick(g.id))} aria-label={`${g.l}, median age ${g.med}`} aria-pressed={sel} className="cursor-pointer" opacity={ok || sel ? 1 : 0.68}>
           <rect x={2} y={y - 11} width={354} height={22} rx={5} fill={sel ? hsl(h) : 'transparent'} fillOpacity={0.16} stroke={sel ? hsl(h) : 'none'} />
           <text x={6} y={y + 3.8} fontSize={10} fontWeight={ok ? 700 : 400} fill="currentColor">{g.id === 'stse' ? 'Subep., cerebrum' : g.id === 'pfse' ? 'Subep., 4th ventr.' : g.id === 'spse' ? 'Subep., cord' : g.id === 'spep' ? 'Spinal' : g.l}</text>
           <line x1={AX(g.lo)} x2={AX(g.hi)} y1={y} y2={y} stroke={hsl(h)} strokeWidth={5} strokeLinecap="round" strokeOpacity={0.45} /><circle cx={AX(g.med)} cy={y} r={3 + Math.sqrt(g.n) / 3} fill={hsl(h)} stroke="hsl(var(--card))" strokeWidth={1} /></g>); })}

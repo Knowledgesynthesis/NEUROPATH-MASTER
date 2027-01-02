@@ -13,6 +13,7 @@ const GROUP: { id: Action['group']; name: string; hue: number }[] = [
   { id: 'ask', name: 'The request form', hue: 204 }, { id: 'read', name: 'A colleague at the same microscope', hue: 142 }, { id: 'stain', name: 'Stains', hue: 28 }, { id: 'more', name: 'More stains', hue: 28 }, { id: 'test', name: 'Tests', hue: 262 },
 ];
 const PAR = 6;
+const label = (a: Action) => (a.group === 'read' ? a.name.replace('Ask a colleague: ', '').replace(/^./, (x) => x.toUpperCase()) : a.name);
 const pc = (p: number) => (p >= 0.995 ? 'over 99%' : p < 0.005 ? 'under 1%' : `${Math.round(p * 100)}%`);
 
 function Bars({ list, truth }: { list: { id: string; p: number }[]; truth?: string }) {
@@ -90,7 +91,7 @@ function Unknown({ c, onNext }: { c: Case; onNext: () => void }) {
                 <section key={g.id}>
                   <h2 className="mb-1.5 text-sm font-semibold" style={{ color: `hsl(${g.hue} 60% 45%)` }}>{g.name}</h2>
                   <div className="flex flex-wrap gap-1.5">
-                    {ACTIONS.filter((a) => a.group === g.id).map((a) => { const done = known[a.id] !== undefined; return <button key={a.id} type="button" disabled={done} onClick={() => take(a)} className={cn('rounded-lg border px-2 py-1.5 text-left text-sm', done ? 'opacity-45' : 'hover:bg-muted')}>{a.name.replace('Ask a colleague: ', '').replace(/^./, (x) => x.toUpperCase())}<span className="ml-1.5 text-xs text-muted-foreground">{a.cost}</span></button>; })}
+                    {ACTIONS.filter((a) => a.group === g.id).map((a) => { const done = known[a.id] !== undefined; return <button key={a.id} type="button" disabled={done} onClick={() => take(a)} className={cn('rounded-lg border px-2 py-1.5 text-left text-sm', done ? 'opacity-45' : 'hover:bg-muted')}>{label(a)}<span className="ml-1.5 text-xs text-muted-foreground">{a.cost}</span></button>; })}
                   </div>
                 </section>
               ))}
@@ -100,7 +101,7 @@ function Unknown({ c, onNext }: { c: Case; onNext: () => void }) {
           <Card className="h-fit space-y-3 p-4">
             <h2 className="font-semibold">The whole file</h2>
             <p className="text-sm text-muted-foreground">Under the microscope you can now lay on every stain that is positive here and show the labels.</p>
-            <ul className="space-y-1.5 text-sm">{ACTIONS.filter((a) => !a.dye && known[a.id] === undefined).map((a) => <li key={a.id}><span className="text-muted-foreground">{a.name.replace('Ask a colleague: ', '').replace(/^./, (x) => x.toUpperCase())}</span> {line(c, a.id)}</li>)}</ul>
+            <ul className="space-y-1.5 text-sm">{ACTIONS.filter((a) => !a.dye && known[a.id] === undefined).map((a) => <li key={a.id}><span className="text-muted-foreground">{label(a)}</span> {line(c, a.id)}</li>)}</ul>
             <p className="text-xs text-muted-foreground">Slide {c.seed}.</p>
           </Card>
         )}

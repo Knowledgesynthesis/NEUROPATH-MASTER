@@ -194,7 +194,7 @@ function HggFinder() {
 }
 
 /* ───────────── 2b. the fusion and its drug ───────────── */
-const KIN: { v: Kin; n: number; h: number; p: string }[] = [{ v: 'ALK', n: 67, h: 20, p: 'PPP1CB, EML4, CLIP2' }, { v: 'NTRK', n: 32, h: 265, p: 'ETV6, TPM3' }, { v: 'ROS1', n: 29, h: 160, p: 'GOPC, others' }, { v: 'MET', n: 13, h: 340, p: 'several' }];
+const KIN: { v: Kin; n: number; h: number; p: string }[] = [{ v: 'ALK', n: 67, h: 20, p: 'PPP1CB, EML4, CLIP2' }, { v: 'NTRK', n: 32, h: 265, p: 'ETV6, TPM3' }, { v: 'ROS1', n: 29, h: 295, p: 'GOPC, others' }, { v: 'MET', n: 13, h: 340, p: 'several' }];
 const DRUGS = Object.keys(HITS) as Drug[];
 function FusionDrug() {
   const [k, setK] = useState<Kin>('NTRK'); const [d, setD] = useState<Drug | ''>(''); const [res, setRes] = useState(false); const [age, setAge] = useState(5); const clock = useClock({ rate: 1, start: true }); const K = KIN.find((x) => x.v === k) ?? KIN[0]; const s = signalLeft(k, d, res); const hit = d !== '' && HITS[d].includes(k); const on = d !== '' && labeled(d, k, age); let at = 0; const C = hsl(K.h, 60, 45);

@@ -60,7 +60,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <UpdateBanner />
       <main id="main" className="mx-auto max-w-6xl px-4 py-6">{children}</main>
       <footer className="mx-auto max-w-6xl px-4 pb-8 pt-4 text-xs text-muted-foreground">
-        Checked against primary sources in December 2026. Labels and guidelines change: confirm doses against the current version.
+        Checked against primary sources in December 2026 and January 2027. Classifications change: confirm against the current version.
       </footer>
       <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t bg-background/95 backdrop-blur lg:hidden" aria-label="Main">
         {MOBILE.map((n) => (
