@@ -1,0 +1,27 @@
+import type { Domain } from './types';
+import { DOMAIN as nb } from './domains/nb';
+import { DOMAIN as bn } from './domains/bn';
+import { DOMAIN as io } from './domains/io';
+import { DOMAIN as pt } from './domains/pt';
+import { DOMAIN as ga } from './domains/ga';
+import { DOMAIN as gp } from './domains/gp';
+import { DOMAIN as gc } from './domains/gc';
+import { DOMAIN as gn } from './domains/gn';
+import { DOMAIN as ep } from './domains/ep';
+import { DOMAIN as em } from './domains/em';
+import { DOMAIN as mn } from './domains/mn';
+import { DOMAIN as se } from './domains/se';
+import { DOMAIN as nv } from './domains/nv';
+import { DOMAIN as ly } from './domains/ly';
+import { DOMAIN as wm } from './domains/wm';
+import { DOMAIN as dg } from './domains/dg';
+import { DOMAIN as ix } from './domains/ix';
+import { DOMAIN as vs } from './domains/vs';
+import { DOMAIN as tr } from './domains/tr';
+import { DOMAIN as pd } from './domains/pd';
+import { DOMAIN as mu } from './domains/mu';
+import { DOMAIN as pn } from './domains/pn';
+
+export const DOMAINS: Domain[] = [nb, bn, io, pt, ga, gp, gc, gn, ep, em, mn, se, nv, ly, wm, dg, ix, vs, tr, pd, mu, pn];
+export const ALL_SOURCES = DOMAINS.flatMap((d) => d.sources);
+export const ALL_NOT_CONFIRMED = DOMAINS.flatMap((d) => d.notConfirmed);

@@ -2,29 +2,14 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" href="/brain-icon.svg" type="image/svg+xml" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0f172a" />
-    <meta name="description" content="Neuropath Master - A comprehensive neuropathology educational platform for pathology residents. Pattern recognition, molecular frameworks, and integrated case reasoning." />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Neuropath Master" />
-    <link rel="apple-touch-icon" href="/brain-icon-192.png" />
-    <link rel="manifest" href="/manifest.json" />
-    <title>Neuropath Master - Neuropathology Education</title>
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Interactive neuropathology with a generated microscope: switch stains on the same tissue, grade tumors by the WHO 2021 rules, stage the proteins of dementia, read muscle and nerve biopsies, and sign out endless unknown cases. Checked against primary sources." />
+    <meta name="theme-color" content="#5b2a6e" />
+    <title>Neuropath Master</title>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
-    <script>
-      // Register service worker for offline support
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/sw.js').catch(() => {
-            // Service worker registration failed, app will still work online
-          });
-        });
-      }
-    </script>
   </body>
 </html>
