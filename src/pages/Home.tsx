@@ -61,13 +61,13 @@ export default function Home() {
               return (
                 <Card key={pid} className="min-w-0 p-4">
                   <div className="mb-3 sm:flex sm:items-baseline sm:justify-between sm:gap-4">
-                    <h3 className="shrink-0 font-semibold" style={{ color: `hsl(${pl.hue} 60% 42%)` }}>{pl.name}</h3>
+                    <h3 className="shrink-0 font-semibold" style={{ color: `hsl(${pl.hue} 60% var(--tl))` }}>{pl.name}</h3>
                     <span className="block text-xs text-muted-foreground sm:text-right">{pl.blurb}</span>
                   </div>
                   <div className="grid grid-cols-1 gap-1">
                     {ms.filter((m) => m.t.pillar === pid).map(({ t, v }) => (
                       <Link key={t.id} to={`/learn/${t.id}`} className="flex min-w-0 items-center gap-3 rounded-xl p-1.5 hover:bg-muted">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl" style={{ background: `hsl(${t.hue} 70% 50% / .15)` }}><TopicIcon name={t.icon} className="h-5 w-5" style={{ color: `hsl(${t.hue} 65% 40%)` }} /></span>
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl" style={{ background: `hsl(${t.hue} 70% 50% / .15)` }}><TopicIcon name={t.icon} className="h-5 w-5" style={{ color: `hsl(${t.hue} 65% var(--tl))` }} /></span>
                         <span className="min-w-0 flex-1">
                           <span className="block text-sm font-medium">{t.name}</span>
                           <span className="block truncate text-xs text-muted-foreground">{t.oneLiner}</span>
@@ -77,7 +77,7 @@ export default function Home() {
                     ))}
                     {NOTES.filter((n) => n.pillar === pid).map((n) => (
                       <Link key={n.id} to={`/learn/${n.id}`} className="flex min-w-0 items-center gap-3 rounded-xl p-1.5 hover:bg-muted">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl" style={{ background: `hsl(${n.hue} 70% 50% / .15)` }}><TopicIcon name={n.icon} className="h-5 w-5" style={{ color: `hsl(${n.hue} 65% 40%)` }} /></span>
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl" style={{ background: `hsl(${n.hue} 70% 50% / .15)` }}><TopicIcon name={n.icon} className="h-5 w-5" style={{ color: `hsl(${n.hue} 65% var(--tl))` }} /></span>
                         <span className="min-w-0 flex-1">
                           <span className="block text-sm font-medium">{n.name}</span>
                           <span className="block truncate text-xs text-muted-foreground">{n.blurb}</span>

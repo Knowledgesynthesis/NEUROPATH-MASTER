@@ -24,7 +24,7 @@ export default function LearnTopic() {
   const cases = CASES.filter((c) => c.topic === t.id);
   const i = TOPICS.findIndex((x) => x.id === t.id);
   const next = TOPICS[i + 1];
-  const accent = `hsl(${t.hue} 65% 45%)`;
+  const accent = `hsl(${t.hue} 65% var(--tl))`;
   const other = ELSEWHERE[t.id];
   return (
     <div className="space-y-7">

@@ -89,7 +89,7 @@ function Unknown({ c, onNext }: { c: Case; onNext: () => void }) {
               <div className="flex items-baseline justify-between gap-3 text-sm"><span className="font-semibold">Points spent</span><span className={cn('text-lg font-bold tabular-nums', cost > PAR && 'text-amber-600 dark:text-amber-400')}>{cost}</span></div>
               {GROUP.map((g) => (
                 <section key={g.id}>
-                  <h2 className="mb-1.5 text-sm font-semibold" style={{ color: `hsl(${g.hue} 60% 45%)` }}>{g.name}</h2>
+                  <h2 className="mb-1.5 text-sm font-semibold" style={{ color: `hsl(${g.hue} 60% var(--tl))` }}>{g.name}</h2>
                   <div className="flex flex-wrap gap-1.5">
                     {ACTIONS.filter((a) => a.group === g.id).map((a) => { const done = known[a.id] !== undefined; return <button key={a.id} type="button" disabled={done} onClick={() => take(a)} className={cn('rounded-lg border px-2 py-1.5 text-left text-sm', done ? 'opacity-45' : 'hover:bg-muted')}>{label(a)}<span className="ml-1.5 text-xs text-muted-foreground">{a.cost}</span></button>; })}
                   </div>

@@ -61,7 +61,7 @@ export default function Flashcards() {
           <div className="[perspective:1200px]">
             <button type="button" onClick={() => setFlip(!flip)} aria-label={flip ? 'Show question' : 'Show answer'} className="relative h-80 w-full transition-transform duration-500 [transform-style:preserve-3d]" style={{ transform: flip ? 'rotateY(180deg)' : undefined }}>
               <div aria-hidden={flip} className="absolute inset-0 flex flex-col items-center justify-center rounded-3xl border-2 bg-card p-6 [backface-visibility:hidden]" style={{ borderColor: `hsl(${t.hue} 65% 50%)` }}>
-                <div className="text-xs font-semibold uppercase tracking-wide" style={{ color: `hsl(${t.hue} 65% 42%)` }}>{t.name}</div>
+                <div className="text-xs font-semibold uppercase tracking-wide" style={{ color: `hsl(${t.hue} 65% var(--tl))` }}>{t.name}</div>
                 <div className="mt-3 text-center text-xl font-bold leading-snug sm:text-2xl">{c.front}</div>
                 <div className="mt-6 text-sm text-muted-foreground">Tap to flip</div>
               </div>

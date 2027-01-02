@@ -20,14 +20,14 @@ export default function Learn() {
           <h2 className="border-b pb-1 text-xl font-bold">{part.name}</h2>
           {part.pillars.map((pid) => (
             <section key={pid}>
-              <h3 className="mb-2 font-semibold" style={{ color: `hsl(${PILLARS[pid].hue} 60% 42%)` }}>{PILLARS[pid].name}</h3>
+              <h3 className="mb-2 font-semibold" style={{ color: `hsl(${PILLARS[pid].hue} 60% var(--tl))` }}>{PILLARS[pid].name}</h3>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {TOPICS.filter((t) => t.pillar === pid).map((t) => {
                   const v = topicMastery(t.id, p);
                   return (
                     <Link key={t.id} to={`/learn/${t.id}`}>
                       <Card className="flex h-full gap-3 p-4 transition hover:-translate-y-0.5 hover:shadow-md">
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" style={{ background: `hsl(${t.hue} 70% 50% / .15)` }}><TopicIcon name={t.icon} className="h-5 w-5" style={{ color: `hsl(${t.hue} 65% 40%)` }} /></span>
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" style={{ background: `hsl(${t.hue} 70% 50% / .15)` }}><TopicIcon name={t.icon} className="h-5 w-5" style={{ color: `hsl(${t.hue} 65% var(--tl))` }} /></span>
                         <span className="min-w-0 flex-1">
                           <span className="block font-semibold">{t.name}</span>
                           <span className="block text-sm text-muted-foreground">{t.oneLiner}</span>
@@ -40,7 +40,7 @@ export default function Learn() {
                 {NOTES.filter((n) => n.pillar === pid).map((n) => (
                   <Link key={n.id} to={`/learn/${n.id}`}>
                     <Card className="flex h-full gap-3 border-dashed p-4 transition hover:-translate-y-0.5 hover:shadow-md">
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" style={{ background: `hsl(${n.hue} 70% 50% / .15)` }}><TopicIcon name={n.icon} className="h-5 w-5" style={{ color: `hsl(${n.hue} 65% 40%)` }} /></span>
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" style={{ background: `hsl(${n.hue} 70% 50% / .15)` }}><TopicIcon name={n.icon} className="h-5 w-5" style={{ color: `hsl(${n.hue} 65% var(--tl))` }} /></span>
                       <span className="min-w-0 flex-1">
                         <span className="block font-semibold">{n.name}</span>
                         <span className="block text-sm text-muted-foreground">{n.blurb}</span>

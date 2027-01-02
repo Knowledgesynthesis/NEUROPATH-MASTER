@@ -51,7 +51,7 @@ export default function Practice() {
           {TOPICS.map((t) => { const id = t.id;
             const on = pick.includes(id);
             return (
-              <button key={id} type="button" aria-pressed={on} onClick={() => setPick(on ? pick.filter((x) => x !== id) : [...pick, id])} className={cn('rounded-full border px-3 py-1 text-sm transition', on ? 'text-white' : 'hover:bg-muted')} style={on ? { background: `hsl(${t.hue} 70% 45%)`, borderColor: 'transparent' } : undefined}>
+              <button key={id} type="button" aria-pressed={on} onClick={() => setPick(on ? pick.filter((x) => x !== id) : [...pick, id])} className={cn('rounded-full border px-3 py-1 text-sm transition', on ? 'text-white' : 'hover:bg-muted')} style={on ? { background: `hsl(${t.hue} 60% 34%)`, borderColor: 'transparent' } : undefined}>
                 {t.short}
               </button>
             );
