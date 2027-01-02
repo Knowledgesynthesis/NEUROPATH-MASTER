@@ -151,7 +151,7 @@ function RiskSorter() {
         </div>
         <div className="space-y-3">
           <svg viewBox="0 0 360 190" className="h-auto w-full" role="img" aria-label={`Risk group: ${r.risk}`}><title>{`Risk group: ${r.risk}`}</title>
-            {LV.map((l) => { const y = 10 + (100 - l.hi) * 1.7, h = (l.hi - l.lo) * 1.7; const on = hot?.r === l.r; return <g key={l.r} opacity={on ? 1 : hot ? 0.35 : 0.6}><rect x={34} y={y} width={on ? 210 : 150} height={Math.max(1, h - 2)} rx={4} fill={hsl(l.hue, 65, 46)} fillOpacity={on ? 0.95 : 0.5} /><text x={on ? 250 : 190} y={y + h / 2 + 4} fontSize={11} fontWeight={on ? 700 : 400} fill="currentColor">{l.r === 'very high' && on ? 'under 50%' : on ? l.l.split(': ')[1] : l.l}</text></g>; })}
+            {LV.map((l) => { const y = 10 + (100 - l.hi) * 1.7, h = (l.hi - l.lo) * 1.7; const on = hot?.r === l.r; return <g key={l.r}><rect x={34} y={y} width={on ? 210 : 150} height={Math.max(1, h - 2)} rx={4} fill={hsl(l.hue, 65, 46)} fillOpacity={on ? 0.95 : hot ? 0.2 : 0.35} /><text x={on ? 250 : 190} y={y + h / 2 + 4} fontSize={11} fontWeight={on ? 700 : 400} fill="currentColor" opacity={on ? 1 : 0.75}>{l.r === 'very high' && on ? 'under 50%' : on ? l.l.split(': ')[1] : l.l}</text></g>; })}
             {[0, 50, 75, 90, 100].map((v) => <text key={v} x={28} y={14 + (100 - v) * 1.7} fontSize={10} textAnchor="end" fill="currentColor">{v}</text>)}<text x={34} y={188} fontSize={10} fill="currentColor">expected survival, percent</text>
           </svg>
           <Verdict tone={r.risk === 'low' ? 'ok' : r.risk === 'very high' ? 'stop' : r.risk === 'high' ? 'warn' : 'info'} title={r.risk === 'open' ? 'The consensus left this one open' : `2015 consensus: ${r.risk} risk`}>{r.why}</Verdict>

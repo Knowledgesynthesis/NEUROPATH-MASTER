@@ -128,7 +128,7 @@ function TopView({ sign, side, show, seed, onTap }: View2) {
       {sign === 'sdh' && <path d={flip(side, 'M14 40C60 30 104 84 108 150C110 214 88 262 50 278C30 268 20 220 22 160C22 110 8 70 14 40Z')} fill="hsl(352 62% 26%)" fillOpacity={0.9} stroke="hsl(352 60% 18%)" strokeWidth={1.5} />}
       {sign === 'sdh' && Array.from({ length: 7 }, (_, i) => <ellipse key={i} cx={150 + side * (40 + R() * 48)} cy={80 + R() * 150} rx={6 + R() * 8} ry={4 + R() * 5} fill="hsl(355 65% 36%)" opacity={0.8} />)}
       {show && (sign === 'sdh' ? <ellipse cx={150 + side * 64} cy={156} rx={58} ry={128} fill="none" stroke="hsl(215 90% 50%)" strokeWidth={3} strokeDasharray="7 5" /> : sign === 'pus' || sign === 'lobar' ? <ellipse cx={150} cy={88} rx={116} ry={78} fill="none" stroke="hsl(215 90% 50%)" strokeWidth={3} strokeDasharray="7 5" /> : null)}
-      <text x={150} y={328} fontSize={13} textAnchor="middle" fill="currentColor">From above</text>
+      <text x={150} y={326} fontSize={18} textAnchor="middle" fill="currentColor">From above</text>
     </svg>
   );
 }
@@ -156,7 +156,7 @@ function BaseView({ sign, side, show, onTap }: View2) {
       <path d="M150 168V204M150 204L141 236M150 204L159 236M150 168L128 160M150 168L172 160M130 160C128 148 128 140 132 132M170 160C172 148 172 140 168 132M132 132C138 124 144 116 146 104M168 132C162 124 156 116 154 104M146 106H154M132 132C118 126 108 118 92 116M168 132C182 126 192 118 208 116" {...art} />
       {sign === 'base' && <><path d="M108 116C122 96 176 98 194 118C206 134 190 156 178 168C164 178 136 178 122 168C108 156 98 132 108 116Z" fill="hsl(352 68% 28%)" fillOpacity={0.86} /><path d="M132 176C138 190 160 190 168 176L160 210H142Z" fill="hsl(352 68% 30%)" fillOpacity={0.7} /><circle cx={150 + side * 20} cy={128} r={8} fill="hsl(355 75% 52%)" stroke="hsl(0 0% 96%)" strokeWidth={1.6} /></>}
       {show && (sign === 'uncus' ? ring(150 + side * 36, 138, 30, 36) : sign === 'tonsil' ? ring(150, 252, 36, 38) : sign === 'base' ? ring(150, 138, 54, 46) : sign === 'bruise' ? [ring(104, 82, 50, 62, 1), ring(196, 82, 50, 62, 2)] : null)}
-      <text x={150} y={328} fontSize={13} textAnchor="middle" fill="currentColor">From below</text>
+      <text x={150} y={326} fontSize={18} textAnchor="middle" fill="currentColor">From below</text>
     </svg>
   );
 }

@@ -159,9 +159,9 @@ function AnaplasticFate() {
   return (
     <Frame id="anaplastic-fate" title="Where 54 anaplastic gangliogliomas went" sub="One retired name, tested again with DNA methylation and sequencing. Tap a block." src={['gn-rei']}>
       <svg viewBox="0 0 360 74" className="h-auto w-full" role="img" aria-label="54 tumors sorted into their new names"><title>54 tumors sorted into their new names</title>
-        {RELABEL.map((x, i) => { const s = at; at += x.n; const w = (x.n / 54) * 352; return <g key={x.l} className="cursor-pointer" onClick={() => setSel(i)}><rect x={4 + (s / 54) * 352} y={i === sel ? 8 : 16} width={w - 2} height={i === sel ? 52 : 36} rx={5} fill={hsl(x.hue, 55, 45)} /><text x={4 + (s / 54) * 352 + w / 2 - 1} y={39} textAnchor="middle" fontSize={13} fontWeight={700} fill="#ffffff">{`${x.n}`}</text></g>; })}
+        {RELABEL.map((x, i) => { const s = at; at += x.n; const w = (x.n / 54) * 352; return <g key={x.l} className="cursor-pointer" onClick={() => setSel(i)}><rect x={4 + (s / 54) * 352} y={i === sel ? 8 : 16} width={w - 2} height={i === sel ? 52 : 36} rx={5} fill={hsl(x.hue, 60, 30)} /><text x={4 + (s / 54) * 352 + w / 2 - 1} y={39} textAnchor="middle" fontSize={13} fontWeight={700} fill="#ffffff">{`${x.n}`}</text></g>; })}
       </svg>
-      <div className="mt-2 flex flex-wrap gap-1.5">{RELABEL.map((x, i) => <Chip key={x.l} on={i === sel} onClick={() => setSel(i)}><span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: hsl(x.hue, 55, 45) }} />{x.l}</Chip>)}</div>
+      <div className="mt-2 flex flex-wrap gap-1.5">{RELABEL.map((x, i) => <Chip key={x.l} on={i === sel} onClick={() => setSel(i)}><span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: hsl(x.hue, 60, 30) }} />{x.l}</Chip>)}</div>
       <div className="mt-3"><Verdict tone="info" title={`${r.n} of 54 (${Math.round((100 * r.n) / 54)}%): ${r.l}`}>{r.why}</Verdict></div>
     </Frame>
   );
